@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0e">
+<meta name="color-scheme" content="dark">
 <meta name="description" content="HANITARoT 시그니처 타로 카드 뽑기">
 <title>HANITARoT · 카드 뽑기</title>
 <link rel="icon" href="cards/back.jpg">
@@ -20,7 +21,7 @@
     --sans:"Apple SD Gothic Neo","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%}
+  html,body{margin:0;padding:0;height:100%;-webkit-text-size-adjust:100%}
   body{
     background:
       radial-gradient(120% 70% at 50% -10%, #1b1c21 0%, #101115 45%, #08090b 100%),
@@ -48,7 +49,7 @@
   .field > label span{color:rgba(233,226,211,.25)}
   input[type=text],textarea{
     width:100%;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;
-    color:var(--ivory);font-family:var(--sans);font-size:15px;padding:13px 14px;outline:none;transition:border-color .2s;
+    color:var(--ivory);font-family:var(--sans);font-size:16px;padding:13px 14px;outline:none;transition:border-color .2s;
   }
   textarea{resize:none;line-height:1.6}
   input[type=text]:focus,textarea:focus{border-color:rgba(233,226,211,.42)}
@@ -73,7 +74,7 @@
   .btn.ghost:active{background:rgba(255,255,255,.04)}
   .btn-row{display:flex;gap:10px;margin-top:16px}
   .btn-row .btn{flex:1}
-  .btn-row .btn.ghost{flex:0 0 34%}
+  #s-draw .btn-row .btn.ghost{flex:0 0 32%}
 
   /* 뽑기 화면 */
   .draw-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
@@ -99,7 +100,7 @@
   }
   .slot.taken{pointer-events:none}
 
-  .hint{text-align:center;font-size:11.5px;letter-spacing:.06em;color:rgba(233,226,211,.3);margin:16px 0 0}
+  .hint{text-align:center;font-size:11.5px;letter-spacing:.06em;color:rgba(233,226,211,.3);margin:22px 0 0}
   .tray{display:flex;justify-content:center;gap:8px;min-height:56px;margin-top:16px;align-items:center}
   .tray .mini{
     width:36px;height:52px;border-radius:4px;background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;
@@ -247,6 +248,7 @@
     b.classList.add('on'); state.count = parseInt(b.dataset.n,10);
   });
   el('btn-start').addEventListener('click', function(){
+    if(!CARDS.length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
     state.name = el('in-name').value.trim().slice(0,24);
     state.question = el('in-q').value.trim().slice(0,200);
     startSession();
@@ -258,8 +260,8 @@
     el('greet').textContent = state.name ? state.name + '님, 마음이 가는 카드를 골라주세요' : '마음이 가는 카드를 골라주세요';
     if(state.question){ el('q-line').hidden = false; el('q-line').textContent = '\u201C' + state.question + '\u201D'; }
     state.deck = CARDS.slice();
-    shuffleDeck(true);
     show('draw');
+    shuffleDeck(false);
     requestAnimationFrame(layoutFan);
   }
 
@@ -299,10 +301,10 @@
     var slots = fan.children;
     var n = slots.length; if(!n) return;
     var W = fan.clientWidth || fan.parentNode.clientWidth;
-    var cardW = Math.max(52, Math.min(104, W * 0.235));
+    var cardW = Math.max(52, Math.min(112, W * 0.27));
     var cardH = cardW * 1.5;
     var A = 34 * Math.PI/180;
-    var R = (W*0.5 - cardW*0.28) / Math.sin(A);
+    var R = Math.max(cardH*1.1, (W*0.5 - cardW*0.85) / Math.sin(A));
     var cx = W/2;
     var top = 6 + cardW*0.12;
     var lift = R*(1 - Math.cos(A));
@@ -357,10 +359,13 @@
     try{
       var anim = slot.animate([
         { transform: base },
-        { transform: base + ' translate(' + (dx*0.25) + 'px,' + (-24) + 'px) scale(1.06)' , offset:0.28 },
-        { transform: 'translate(' + (dx + r.width/2 - 18) + 'px,' + (dy + r.height/2 - 26) + 'px) scale(.36)', opacity:.2 }
+        { transform: base + ' translate(' + (dx*0.18) + 'px,-22px) scale(1.06)', offset:0.3 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.34)', opacity:.15 }
       ], { duration:520, easing:'cubic-bezier(.25,.8,.3,1)', fill:'forwards' });
-      anim.onfinish = function(){ slot.style.opacity = '0'; };
+      anim.onfinish = function(){
+        try{ anim.cancel(); }catch(e){}
+        slot.style.opacity = '0'; slot.style.display = 'none';
+      };
     }catch(err){
       slot.style.opacity = '0';
     }
