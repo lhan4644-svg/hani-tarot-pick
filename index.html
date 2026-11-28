@@ -216,7 +216,7 @@
   <section class="screen active" id="s-intro">
     <p class="lead">
       마음속 질문을 떠올려 주세요
-      <small>뽑은 카드는 상담사에게 전달됩니다</small>
+      <small id="lead-note">뽑은 카드는 상담사에게 전달됩니다</small>
     </p>
     <div class="field">
       <label>이름 <span>· 선택</span></label>
@@ -849,6 +849,8 @@
   }
 
   syncChips();
+  /* 상담 링크(?t=) 없이 들어온 경우: 전달된다는 안내를 숨긴다 */
+  if(!state.topic && el('lead-note')) el('lead-note').hidden = true;
 })();
 </script>
 

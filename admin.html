@@ -89,6 +89,15 @@
   .cc .n{font-family:var(--serif);font-size:10.5px;color:var(--ivory-dim);margin-top:5px;line-height:1.3}
   .cards-label{flex:1 0 100%;display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.16em;color:#d8b0b0;margin:2px 0 0}
   .cards-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(138,63,63,.45),transparent)}
+
+  /* 배열법 모양대로 보여주기 (3카드 / 미니 켈틱 / 켈틱 크로스) */
+  .spread{display:grid;gap:10px 7px;margin:12px auto 0;align-items:start;justify-items:stretch}
+  .spread .cc{position:relative;flex:none;width:100%;max-width:none;min-width:0;text-align:center}
+  .spread .cc .n{font-size:9.5px;line-height:1.28}
+  .spread.s-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 10px;max-width:430px}
+  .spread.s-six{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);max-width:360px}
+  .spread.s-ten{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:9px 6px;max-width:450px}
+  .cards.extras{margin-top:14px}
   .tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:999px;border:1px solid rgba(138,63,63,.7);background:rgba(138,63,63,.18);color:#e0bcbc;font-family:var(--sans);font-size:9.5px;letter-spacing:.1em;vertical-align:middle}
   .hintline{font-size:11px;line-height:1.65;color:var(--ivory-faint);letter-spacing:.02em;margin:8px 1px 0}
   .empty{color:var(--ivory-faint);font-size:12.5px;line-height:1.9;text-align:center;padding:26px 10px;letter-spacing:.02em}
@@ -426,17 +435,28 @@
       if(h.question){
         var q = document.createElement('p'); q.className = 'q'; q.textContent = h.question; d.appendChild(q);
       }
-      var box = document.createElement('div'); box.className = 'cards';
       var all = h.cards || [];
       var base = all.filter(function(c){ return !c.extra; });
       var extra = all.filter(function(c){ return c.extra; });
-      base.forEach(function(c, k){ box.appendChild(cardNode(c, String(k+1), false)); });
-      if(extra.length){
-        var lab = document.createElement('div'); lab.className = 'cards-label'; lab.textContent = '추가카드';
-        box.appendChild(lab);
-        extra.forEach(function(c, k){ box.appendChild(cardNode(c, '+' + (k+1), true)); });
-      }
+      var lay = spreadLayout(h, base.length);
+      var box = document.createElement('div');
+      box.className = lay ? ('spread ' + lay.cls) : 'cards';
+      base.forEach(function(c, k){
+        var pos = (c && c.pos) ? parseInt(c.pos, 10) : (k + 1);
+        if(isNaN(pos)) pos = k + 1;
+        var cell = lay ? lay.map[pos] : null;
+        var node = cardNode(c, String(pos), false);
+        if(cell){ node.style.gridColumn = String(cell[0]); node.style.gridRow = String(cell[1]); }
+        box.appendChild(node);
+      });
       d.appendChild(box);
+      if(extra.length){
+        var exBox = document.createElement('div'); exBox.className = 'cards extras';
+        var lab = document.createElement('div'); lab.className = 'cards-label'; lab.textContent = '추가카드';
+        exBox.appendChild(lab);
+        extra.forEach(function(c, k){ exBox.appendChild(cardNode(c, '+' + (k+1), true)); });
+        d.appendChild(exBox);
+      }
 
       var extraN = extra.length;
       var remainExtra = 2 - extraN;
@@ -458,6 +478,28 @@
 
       feed.appendChild(d);
     });
+  }
+  /* 배열법별 카드 자리 — [열, 행] */
+  var SPREAD_GRID = {
+    three: { cls:'s-three', size:3, map:{
+      1:[1,1], 2:[2,1], 3:[3,1] } },
+    /* 미니 켈틱: 십자(5 위 · 4 왼쪽 · 1·2 중앙 · 6 오른쪽 · 3 아래) */
+    celtic: { cls:'s-six', size:6, map:{
+      5:[2,1], 4:[1,2], 1:[2,2], 2:[3,2], 6:[4,2], 3:[2,3] } },
+    /* 켈틱 크로스: 앞의 십자 + 오른쪽 기둥 7~10 아래에서 위로 */
+    celtic10: { cls:'s-ten', size:10, map:{
+      5:[2,1], 4:[1,2], 1:[2,2], 2:[3,2], 6:[4,2], 3:[2,3],
+      10:[5,1], 9:[5,2], 8:[5,3], 7:[5,4] } }
+  };
+  function spreadLayout(h, n){
+    var g = h && SPREAD_GRID[h.spread];
+    if(!g){                                    // 배열법 정보가 없으면 장수로 추정
+      g = n >= 10 ? SPREAD_GRID.celtic10
+        : n >= 6 ? SPREAD_GRID.celtic
+        : n === 3 ? SPREAD_GRID.three : null;
+    }
+    if(!g || g.size !== n) return null;        // 장수가 맞지 않으면 기본 배치
+    return g;
   }
   function cardNode(c, badge, plus){
     var meta = cardMap[c.id] || {};
@@ -520,27 +562,102 @@
   }
 
   /* ---------- 실시간 수신 ---------- */
+  /* SSE(실시간) + 3초 폴링(백업) 이중 수신.
+     iOS Safari 는 앱 전환·탭 전환 뒤 SSE 가 readyState 0 좀비로 남아 아무것도 받지 못하는
+     경우가 있어, 뒤에서 항상 폴링이 놓친 메시지를 당겨 온다. */
+  var POLL_MS = 3000;
+  var polling = false;        // 폴링 요청 진행 중
+  var lastPollAt = 0;         // visibility/pageshow/focus 가 겹칠 때 중복 요청 방지
+  var lastConnectAt = 0;      // 재연결 폭주 방지
+  var syncCursor = 0;         // 마지막으로 받은 메시지 시각(초)
+
+  function sinceParam(){
+    if(!syncCursor) return '24h';                                  // 첫 동기화는 24시간 전부터
+    var now = Math.floor(Date.now() / 1000);
+    return String(Math.max(0, Math.min(syncCursor - 10, now)));    // 이후엔 그 시점 이후만 가볍게
+  }
+  function noteTime(sec){
+    var t = parseInt(sec, 10);
+    if(!isNaN(t) && t > syncCursor) syncCursor = t;
+    return isNaN(t) ? 0 : t;
+  }
+
+  /* 메시지 한 건 처리(SSE·폴링 공용). 이미 본 id 는 버린다. */
+  function ingest(id, raw, sec){
+    var t = noteTime(sec);
+    if(!id || seen[id]) return false;
+    var data;
+    try{ data = JSON.parse(raw); }catch(e){ return false; }
+    if(!data || data.app !== 'hanitarot-pick') return false;
+    for(var i = 0; i < history.length; i++){                       // 기록에 같은 id 가 있으면 중복 추가 금지
+      if(history[i] && history[i].id === id){ seen[id] = true; return false; }
+    }
+    seen[id] = true;
+    onCard(Object.assign({}, data, { id:id, ts:data.ts || new Date(t * 1000).toISOString() }));
+    return true;
+  }
+
+  function parseNdjson(txt){
+    if(!txt) return 0;
+    var lines = txt.split('\n'), added = 0;
+    for(var i = 0; i < lines.length; i++){
+      var line = lines[i].replace(/^\s+|\s+$/g, '');
+      if(!line) continue;
+      var m;
+      try{ m = JSON.parse(line); }catch(e){ continue; }
+      if(!m) continue;
+      if(m.time) noteTime(m.time);
+      if(m.event && m.event !== 'message') continue;                // open·keepalive 등
+      if(!m.message) continue;
+      if(ingest(m.id || String(m.time), m.message, m.time)) added++;
+    }
+    return added;
+  }
+
+  /* 놓친 메시지를 즉시 당겨오는 폴링 */
+  function pollNow(){
+    if(!validTopic(topic) || polling) return;
+    var now = Date.now();
+    if(now - lastPollAt < 600) return;
+    lastPollAt = now;
+    polling = true;
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 9000);
+    var url = 'https://ntfy.sh/' + encodeURIComponent(topic) + '/json?poll=1&since=' + sinceParam();
+    fetch(url, { cache:'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){
+        if(!r.ok) throw new Error('poll ' + r.status);
+        return r.text();
+      })
+      .then(function(txt){
+        parseNdjson(txt);
+        if(!es || es.readyState !== 1) setStatus('폴링으로 수신 중', 'err');
+      })
+      .catch(function(){})
+      .then(function(){ clearTimeout(timer); polling = false; });
+  }
+
   function connect(){
-    if(es){ try{ es.close(); }catch(e){} es = null; }
     if(!validTopic(topic)) return;
+    if(es){ try{ es.close(); }catch(e){} es = null; }
+    lastConnectAt = Date.now();
     setStatus('접속 중', 'wait');
-    var url = 'https://ntfy.sh/' + encodeURIComponent(topic) + '/sse?since=24h';
-    try{ es = new EventSource(url); }catch(e){ setStatus('연결 실패', 'err'); return; }
+    var url = 'https://ntfy.sh/' + encodeURIComponent(topic) + '/sse?since=' + sinceParam();
+    try{ es = new EventSource(url); }
+    catch(e){ es = null; setStatus('폴링으로 수신 중', 'err'); pollNow(); return; }
 
     es.onopen = function(){ setStatus('실시간 수신 중', 'on'); };
-    es.onerror = function(){ setStatus('재연결 중…', 'err'); };
+    es.onerror = function(){ setStatus('폴링으로 수신 중', 'err'); };
     es.onmessage = function(ev){
       var m;
       try{ m = JSON.parse(ev.data); }catch(e){ return; }
-      if(!m || m.event !== 'message' || !m.message) return;
-      var id = m.id || String(m.time);
-      if(seen[id]) return;
-      var data;
-      try{ data = JSON.parse(m.message); }catch(e){ return; }
-      if(!data || data.app !== 'hanitarot-pick') return;
-      seen[id] = true;
-      onCard(Object.assign({}, data, { id:id, ts:data.ts || new Date((m.time||0)*1000).toISOString() }));
+      if(!m) return;
+      if(m.time) noteTime(m.time);
+      if(m.event && m.event !== 'message') return;
+      if(!m.message) return;
+      ingest(m.id || String(m.time), m.message, m.time);
     };
+    pollNow();                                  // 연결과 동시에 한 번 당겨 온다
   }
   function setStatus(text, kind){
     el('statusText').textContent = text;
@@ -818,12 +935,33 @@
   loadHistory();
   renderLink();
   connect();
+
+  /* 백업 폴링: 화면이 보이는 동안 3초마다 */
   setInterval(function(){
-    if(!es || es.readyState === 2){ connect(); }
-  }, 20000);
-  document.addEventListener('visibilitychange', function(){
-    if(!document.hidden && es && es.readyState === 2) connect();
-  });
+    if(document.hidden) return;
+    pollNow();
+  }, POLL_MS);
+
+  /* SSE 워치독: 열려 있지 않으면(0 좀비 포함) 다시 붙인다 */
+  setInterval(function(){
+    if(document.hidden) return;
+    if(!es || es.readyState !== 1){
+      if(Date.now() - lastConnectAt > 12000) connect();
+    }
+  }, 15000);
+
+  /* 화면 복귀(앱 전환·탭 전환·뒤로가기 캐시·포커스·네트워크 복구)마다 즉시 당겨 온다 */
+  function wake(){
+    if(document.hidden) return;
+    pollNow();
+    if(!es || es.readyState !== 1){
+      if(Date.now() - lastConnectAt > 4000) connect();
+    }
+  }
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) wake(); });
+  window.addEventListener('pageshow', function(){ wake(); });
+  window.addEventListener('focus', function(){ wake(); });
+  window.addEventListener('online', function(){ wake(); });
 })();
 </script>
 </body>
