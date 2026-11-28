@@ -372,13 +372,19 @@
     el('btn-start').disabled = false;
   });
 
+  /* 이름 뒤에 '님'을 붙인다 — 이름이 이미 '님'으로 끝나면 그대로 */
+  function withNim(name){
+    if(!name) return '';
+    return name.slice(-1) === '님' ? name : name + '님';
+  }
+
   /* 이름만 지정된 링크: 이름·질문 입력 칸은 숨기고 배열법(3·6·10)만 고르게 한다 */
   function showPicker(){
     state.total = 0;
     state.baseCount = 0;
     if(el('f-name')) el('f-name').hidden = true;
     if(el('f-q')) el('f-q').hidden = true;
-    if(el('lead-title')) el('lead-title').textContent = state.name + '님, 배열법을 골라주세요';
+    if(el('lead-title')) el('lead-title').textContent = withNim(state.name) + ', 배열법을 골라주세요';
     syncChips();
     el('btn-start').disabled = true;
   }
@@ -409,7 +415,7 @@
     state.limit = state.baseCount;
     state.minPick = state.limit;
     state.deck = CARDS.slice();
-    el('greet').textContent = (state.name ? state.name + '님, ' : '') + '카드를 골라주세요';
+    el('greet').textContent = (state.name ? withNim(state.name) + ', ' : '') + '카드를 골라주세요';
     el('c-total').textContent = String(state.limit);
     el('c-now').textContent = '0';
     el('btn-shuffle').textContent = '셔플';
