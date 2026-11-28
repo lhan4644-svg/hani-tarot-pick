@@ -659,6 +659,7 @@
 
   function connect(){
     if(!validTopic(topic)) return;
+    if(/[?&]nosse=1/.test(location.search)){ setStatus('폴링으로 수신 중', 'err'); pollNow(); return; }
     if(es){ try{ es.close(); }catch(e){} es = null; }
     lastConnectAt = Date.now();
     setStatus('접속 중', 'wait');
