@@ -21,6 +21,7 @@
     --sans:"Apple SD Gothic Neo","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
   html,body{margin:0;padding:0;height:100%;-webkit-text-size-adjust:100%}
   body{
     background:
@@ -793,7 +794,7 @@
         y: 0.05 + Math.random()*0.9,
         r: (big ? 0.42 : 0.26) * Math.min(W, H*0.9) * (0.8 + Math.random()*0.5),
         sy: big ? 0.62 : 0.5,
-        a: big ? 0.085 : 0.055,
+        a: big ? 0.22 : 0.13,
         sp: 0.006 + Math.random()*0.008,
         sp1: 0.05 + Math.random()*0.08,
         amp: 0.03 + Math.random()*0.05,
@@ -807,7 +808,7 @@
         x: Math.random(),
         y: Math.random(),
         s: isDrop ? 2.2 + Math.random()*2.4 : 1 + Math.random()*2.2,
-        a: isDrop ? 0.10 + Math.random()*0.12 : 0.10 + Math.random()*0.26,
+        a: isDrop ? 0.16 + Math.random()*0.14 : 0.16 + Math.random()*0.3,
         vx: (Math.random()*0.5 + 0.25) * (Math.random() < 0.5 ? -1 : 1),
         vy: -(0.10 + Math.random()*0.32),
         sway: 0.4 + Math.random()*1.2,
