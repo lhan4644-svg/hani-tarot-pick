@@ -31,7 +31,17 @@
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
   }
-  .app{max-width:520px;margin:0 auto;padding:22px 20px calc(26px + env(safe-area-inset-bottom));min-height:100%}
+  .app{max-width:520px;margin:0 auto;padding:22px 20px calc(26px + env(safe-area-inset-bottom));min-height:100%;position:relative;z-index:1}
+
+  /* 수묵 그림자 안개 배경 */
+  #mist{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(58% 42% at 16% 6%, rgba(233,226,211,.05), transparent 62%),
+      radial-gradient(52% 40% at 86% 72%, rgba(138,63,63,.07), transparent 66%),
+      radial-gradient(70% 55% at 50% 108%, rgba(0,0,0,.55), transparent 70%);
+  }
   .top{display:flex;align-items:center;justify-content:center;padding:6px 0 2px}
   .brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:15px;letter-spacing:.3em;color:var(--ivory)}
   .brand svg{width:15px;height:15px;opacity:.8}
@@ -58,10 +68,15 @@
   .chips{display:flex;gap:9px}
   .chip{
     flex:1;appearance:none;background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--ivory-dim);
-    border-radius:12px;padding:13px 0;font-size:14px;font-family:var(--sans);letter-spacing:.04em;cursor:pointer;transition:.2s;
+    border-radius:12px;padding:11px 0;display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-family:var(--sans);cursor:pointer;transition:.2s;
   }
-  .chip b{font-family:var(--serif);font-size:16px;font-weight:400}
-  .chip.on{border-color:rgba(138,63,63,.85);color:var(--ivory);background:rgba(138,63,63,.16)}
+  .chip b{font-family:var(--serif);font-size:15px;font-weight:400;letter-spacing:.03em;color:var(--ivory-dim)}
+  .chip span{font-size:10.5px;letter-spacing:.05em;color:rgba(233,226,211,.4)}
+  .chip.on{border-color:rgba(138,63,63,.85);background:rgba(138,63,63,.16)}
+  .chip.on b{color:var(--ivory)}
+  .chip.on span{color:rgba(233,226,211,.78)}
+  .tips{font-size:11px;line-height:1.7;color:rgba(233,226,211,.28);letter-spacing:.02em;margin:10px 2px 0}
 
   .btn{
     appearance:none;border:1px solid transparent;border-radius:999px;padding:15px 20px;width:100%;
@@ -70,6 +85,8 @@
   .btn.primary{background:var(--ivory);color:#15161a;border-color:var(--ivory)}
   .btn.primary:active{transform:scale(.985)}
   .btn.primary[disabled]{background:rgba(233,226,211,.09);color:rgba(233,226,211,.3);border-color:rgba(233,226,211,.12);cursor:default}
+  .btn.accent{background:rgba(138,63,63,.22);border-color:rgba(138,63,63,.72);color:var(--ivory)}
+  .btn.accent:active{background:rgba(138,63,63,.32)}
   .btn.ghost{background:transparent;border-color:var(--line);color:var(--ivory-dim)}
   .btn.ghost:active{background:rgba(255,255,255,.04)}
   .btn-row{display:flex;gap:10px;margin-top:16px}
@@ -106,6 +123,7 @@
     width:36px;height:52px;border-radius:4px;background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;
     box-shadow:0 2px 8px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.35);animation:pop .3s ease both;
   }
+  .tray .mini.more{box-shadow:0 2px 8px rgba(0,0,0,.7), 0 0 0 1px rgba(138,63,63,.9)}
   .tray .empty{font-size:11.5px;color:rgba(233,226,211,.22);letter-spacing:.06em}
   @keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.85)}to{opacity:1;transform:none}}
 
@@ -117,11 +135,24 @@
     font-family:var(--serif);font-size:14px;font-weight:400;letter-spacing:.16em;text-align:center;
     color:var(--ivory-dim);margin:34px 0 18px;
   }
+  .reveal-title.sub{font-size:12.5px;letter-spacing:.2em;color:rgba(233,226,211,.52);margin:30px 0 14px}
   .revealed{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px}
   .rcard{width:calc((100% - 24px)/3);max-width:132px;text-align:center;animation:deal .6s cubic-bezier(.2,.8,.3,1) both}
+  .revealed.duo .rcard{width:calc((100% - 12px)/2);max-width:148px}
+  .revealed.solo .rcard{width:56%}
   @keyframes deal{from{opacity:0;transform:translateY(14px) rotate(-2deg) scale(.96)}to{opacity:1;transform:none}}
-  .rcard img{width:100%;display:block;border-radius:7px;box-shadow:0 10px 24px -12px rgba(0,0,0,.95),0 0 0 1px rgba(233,226,211,.12)}
+  .shot{position:relative;border-radius:7px;overflow:hidden;line-height:0;box-shadow:0 10px 24px -12px rgba(0,0,0,.95),0 0 0 1px rgba(233,226,211,.12)}
+  .shot img{width:100%;display:block}
+  .badge{
+    position:absolute;top:5px;left:5px;min-width:19px;height:19px;padding:0 5px;border-radius:6px;
+    background:rgba(9,10,12,.8);border:1px solid rgba(233,226,211,.34);color:var(--ivory);
+    font-family:var(--serif);font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;
+  }
+  .badge.plus{background:rgba(138,63,63,.9);border-color:rgba(233,226,211,.32)}
   .rcard .nm{font-family:var(--serif);font-size:12.5px;color:var(--ivory);margin-top:8px;letter-spacing:.02em}
+  .note{text-align:center;font-size:11.5px;line-height:1.6;color:rgba(233,226,211,.3);letter-spacing:.03em;margin:10px 2px 0}
+  #extra-row{margin-top:22px}
+  #extra-row .btn{font-size:14px}
   .foot{margin-top:30px;text-align:center;font-size:10.5px;letter-spacing:.14em;color:rgba(233,226,211,.2)}
   .toast{
     position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);background:rgba(233,226,211,.94);color:#15161a;
@@ -131,6 +162,7 @@
 </style>
 </head>
 <body>
+<canvas id="mist" aria-hidden="true"></canvas>
 <div class="app">
   <header class="top">
     <div class="brand">
@@ -156,13 +188,13 @@
       <textarea id="in-q" rows="2" placeholder="지금 마음에 있는 질문 (없으면 비워두세요)" maxlength="200"></textarea>
     </div>
     <div class="field">
-      <label>뽑을 장수</label>
+      <label>배열법</label>
       <div class="chips" id="chips">
-        <button class="chip" data-n="1"><b>1</b>장</button>
-        <button class="chip on" data-n="3"><b>3</b>장</button>
-        <button class="chip" data-n="5"><b>5</b>장</button>
-        <button class="chip" data-n="7"><b>7</b>장</button>
+        <button class="chip" data-n="1"><b>1장</b><span>원카드</span></button>
+        <button class="chip on" data-n="3"><b>3장</b><span>3카드</span></button>
+        <button class="chip" data-n="6"><b>6장</b><span>미니 켈틱</span></button>
       </div>
+      <p class="tips">3카드 · 미니 켈틱은 뽑은 뒤 남은 카드에서 추가카드를 2장까지 더 뽑을 수 있어요.</p>
     </div>
     <div class="btn-row"><button class="btn primary" id="btn-start">카드 뽑기 시작</button></div>
   </section>
@@ -188,8 +220,19 @@
     <div class="done" id="done-title">전송이 완료되었습니다</div>
     <p class="done-sub" id="done-sub">선택하신 카드가 잘 전달되었어요. 감사합니다.</p>
     <p class="warn" id="warn" hidden></p>
-    <h2 class="reveal-title">✨ 내가 뽑은 카드 ✨</h2>
+    <h2 class="reveal-title" id="base-title">✨ 내가 뽑은 카드 ✨</h2>
     <div class="revealed" id="revealed"></div>
+
+    <div id="extra-block" hidden>
+      <h2 class="reveal-title sub">추가카드</h2>
+      <div class="revealed" id="extra-revealed"></div>
+    </div>
+
+    <div class="btn-row" id="extra-row" hidden>
+      <button class="btn accent" id="btn-extra">+ 추가카드 뽑기 (최대 2장)</button>
+    </div>
+    <p class="note" id="extra-note" hidden></p>
+
     <div class="btn-row"><button class="btn ghost" id="btn-copy">결과 텍스트 복사</button></div>
     <button class="btn primary" id="btn-retry" style="margin-top:10px" hidden>다시 전달하기</button>
     <p class="foot">HANITAROT · TAROT READING</p>
@@ -202,17 +245,50 @@
   "use strict";
 
   var params = new URLSearchParams(location.search);
-  var qs = function(k){ return params.get(k); };
+  function qs(k){ return params.get(k); }
+
+  /* ---------- 배열법 ---------- */
+  /* total: 1(원카드) · 3(3카드) · 6(미니 켈틱) · 8(미니 켈틱 + 추가 2장) */
+  var BY_KEY = {
+    one:1, single:1, '1':1,
+    three:3, '3':3,
+    celtic:6, mini:6, '6':6,
+    celtic8:8, '8':8, celtic_plus:8, celticplus:8
+  };
+  var BY_N = {1:1, 3:3, 6:6, 8:8};
+
+  function resolveTotal(){
+    var sp = (qs('spread') || '').trim().toLowerCase();
+    if(BY_KEY[sp]) return BY_KEY[sp];
+    var n = parseInt(qs('n'), 10);
+    return BY_N[n] || 3;
+  }
+
+  function spreadKey(){
+    return state.total === 1 ? 'one'
+         : state.total === 3 ? 'three'
+         : state.total === 6 ? 'celtic'
+         : 'celtic8';
+  }
 
   var state = {
-    name: (qs('name')||'').trim().slice(0,24),
-    question: (qs('q')||'').trim().slice(0,200),
-    count: [1,3,5,7].indexOf(parseInt(qs('n'),10)) >= 0 ? parseInt(qs('n'),10) : 3,
-    topic: (qs('t')||'').trim(),
+    name: (qs('name') || '').trim().slice(0,24),
+    question: (qs('q') || '').trim().slice(0,200),
+    topic: (qs('t') || '').trim(),
+    total: resolveTotal(),
+    baseCount: 3,        // 기본으로 뽑는 장수
+    upfrontExtra: 0,     // 처음부터 함께 뽑는 추가카드 장수
+    extraMax: 0,         // 나중에 더 뽑을 수 있는 추가카드 최대 장수
+    sid: '',
+    phase: 'base',
     deck: [],
     order: [],
-    picked: [],
-    sent: false
+    picked: [],          // 지금 뽑기 화면에서 뽑은 카드
+    base: [],            // 확정된 기본 카드
+    extras: [],          // 확정된 추가카드
+    limit: 3,
+    minPick: 3,
+    last: null
   };
 
   var el = function(id){ return document.getElementById(id); };
@@ -225,6 +301,11 @@
     var t = el('toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('on'); }, 1900);
   }
+  function randId(){
+    var s = '';
+    for(var i = 0; i < 10; i++) s += 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)];
+    return s;
+  }
 
   /* ---------- 카드 데이터 ---------- */
   var CARDS = [];
@@ -233,16 +314,22 @@
     .then(function(data){
       CARDS = (data.cards||[]).filter(function(c){ return c.available && c.img; });
       if(!CARDS.length){ toast('카드 데이터를 불러오지 못했어요'); return; }
-      if(qs('name') || qs('q') || qs('n')) startSession();
+      syncChips();
+      if(qs('name') || qs('q') || qs('n') || qs('spread')) startSession();
       window.addEventListener('resize', function(){ if(screens.draw.classList.contains('active')) layoutFan(); });
     })
     .catch(function(){ toast('카드 데이터를 불러오지 못했어요'); });
 
   /* ---------- 시작 화면 ---------- */
+  function syncChips(){
+    [].forEach.call(el('chips').children, function(c){
+      c.classList.toggle('on', parseInt(c.dataset.n,10) === state.total);
+    });
+  }
   el('chips').addEventListener('click', function(e){
     var b = e.target.closest('.chip'); if(!b) return;
     [].forEach.call(this.children, function(c){ c.classList.remove('on'); });
-    b.classList.add('on'); state.count = parseInt(b.dataset.n,10);
+    b.classList.add('on'); state.total = parseInt(b.dataset.n,10);
   });
   el('btn-start').addEventListener('click', function(){
     if(!CARDS.length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
@@ -252,27 +339,91 @@
   });
 
   /* ---------- 세션 ---------- */
-  function startSession(){
-    el('c-total').textContent = state.count;
-    el('greet').textContent = state.name ? state.name + '님, 마음이 가는 카드를 골라주세요' : '마음이 가는 카드를 골라주세요';
-    if(state.question){ el('q-line').hidden = false; el('q-line').textContent = '\u201C' + state.question + '\u201D'; }
-    state.deck = CARDS.slice();
-    show('draw');
-    shuffleDeck(false);
-    requestAnimationFrame(layoutFan);
+  function configure(){
+    var t = state.total;
+    if(t >= 8){ state.baseCount = 6; state.upfrontExtra = 2; state.extraMax = 0; }
+    else if(t >= 3){ state.baseCount = t; state.upfrontExtra = 0; state.extraMax = 2; }
+    else { state.baseCount = 1; state.upfrontExtra = 0; state.extraMax = 0; }
   }
 
-  function shuffleDeck(silent){
+  function startSession(){
+    configure();
+    state.sid = randId();
+    state.base = []; state.extras = []; state.last = null;
+    beginBase();
+  }
+
+  function beginBase(){
+    state.phase = 'base';
+    state.picked = [];
+    state.limit = state.baseCount + state.upfrontExtra;
+    state.minPick = state.limit;
+    state.deck = CARDS.slice();
+    el('greet').textContent = (state.name ? state.name + '님, ' : '') + '마음이 가는 카드를 골라주세요';
+    el('c-total').textContent = String(state.limit);
+    el('c-now').textContent = '0';
+    el('btn-shuffle').textContent = '셔플';
+    el('btn-send').textContent = '카드 전달하기';
+    el('btn-send').disabled = true;
+    if(state.question){ el('q-line').hidden = false; el('q-line').textContent = '\u201C' + state.question + '\u201D'; }
+    else { el('q-line').hidden = true; }
+    el('hint').textContent = baseHint();
+    renderTray();
+    shuffleOrder();
+    show('draw');
+    buildFan();
+  }
+
+  function beginExtra(){
+    var remain = state.extraMax - state.extras.length;
+    if(remain <= 0) return;
+    state.phase = 'extra';
+    state.picked = [];
+    state.limit = remain;
+    state.minPick = 1;
+    var used = {};
+    state.base.concat(state.extras).forEach(function(c){ used[c.id] = 1; });
+    state.deck = CARDS.filter(function(c){ return !used[c.id]; });
+    el('greet').textContent = '추가로 뽑을 카드를 골라주세요';
+    el('c-total').textContent = String(remain);
+    el('c-now').textContent = '0';
+    el('q-line').hidden = true;
+    el('btn-shuffle').textContent = '돌아가기';
+    el('btn-send').textContent = '추가카드 전달하기';
+    el('btn-send').disabled = true;
+    el('hint').textContent = remain === 1 ? '남은 카드에서 1장을 골라주세요' : '남은 카드에서 1~2장을 골라주세요';
+    renderTray();
+    shuffleOrder();
+    show('draw');
+    buildFan();
+  }
+
+  function baseHint(){
+    if(state.upfrontExtra){
+      if(state.picked.length >= state.limit) return '카드가 모두 준비되었어요. 전달하기를 눌러주세요';
+      if(state.picked.length >= state.baseCount) return '미니 켈틱 6장이 준비됐어요. 추가카드 ' + (state.limit - state.picked.length) + '장을 더 뽑아주세요';
+      return '미니 켈틱 6장 + 추가 2장, 모두 ' + state.limit + '장을 뽑아주세요';
+    }
+    if(state.picked.length >= state.limit) return '카드가 모두 준비되었어요. 전달하기를 눌러주세요';
+    return '카드를 한 장씩 눌러 뽑아주세요';
+  }
+
+  function shuffleOrder(){
     state.order = state.deck.map(function(_,i){ return i; });
     for(var i = state.order.length - 1; i > 0; i--){
       var j = Math.floor(Math.random()*(i+1));
       var t = state.order[i]; state.order[i] = state.order[j]; state.order[j] = t;
     }
+  }
+
+  function shuffleDeck(){
     state.picked = [];
     el('c-now').textContent = '0';
     el('btn-send').disabled = true;
+    el('hint').textContent = state.phase === 'base' ? baseHint() : el('hint').textContent;
     renderTray();
-    if(!silent) buildFan();
+    shuffleOrder();
+    buildFan();
   }
 
   /* ---------- 부채꼴 카드 ---------- */
@@ -322,7 +473,7 @@
   }
 
   fan.addEventListener('pointerdown', function(e){
-    if(state.picked.length >= state.count) return;
+    if(state.picked.length >= state.limit) return;
     var slots = fan.children; var n = slots.length; if(!n) return;
     var rect = fan.getBoundingClientRect();
     var x = e.clientX - rect.left;
@@ -343,7 +494,7 @@
     var slot = fan.children[i];
     if(!slot || slot.classList.contains('taken')) return;
     var card = state.deck[state.order[i]];
-    state.picked.push({ card:card });
+    state.picked.push(card);
     slot.classList.add('taken');
 
     var trayRect = el('tray').getBoundingClientRect();
@@ -368,9 +519,11 @@
 
     el('c-now').textContent = String(state.picked.length);
     renderTray();
-    var done = state.picked.length >= state.count;
-    el('btn-send').disabled = !done;
-    el('hint').textContent = done ? '카드가 모두 준비되었어요. 전달하기를 눌러주세요' : '카드를 한 장씩 눌러 뽑아주세요';
+    var enough = state.picked.length >= state.minPick;
+    el('btn-send').disabled = !enough;
+    if(state.phase === 'base') el('hint').textContent = baseHint();
+    else el('hint').textContent = enough ? '추가카드가 준비되었어요. 전달하기를 눌러주세요'
+      : (state.limit === 1 ? '남은 카드에서 1장을 골라주세요' : '남은 카드에서 1~2장을 골라주세요');
     if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
   }
 
@@ -378,45 +531,72 @@
     var tray = el('tray');
     if(!state.picked.length){ tray.innerHTML = '<span class="empty">아직 뽑은 카드가 없습니다</span>'; return; }
     tray.innerHTML = '';
-    state.picked.forEach(function(){ var d = document.createElement('div'); d.className = 'mini'; tray.appendChild(d); });
+    state.picked.forEach(function(_, i){
+      var d = document.createElement('div');
+      d.className = 'mini' + (state.phase === 'extra' || i >= state.baseCount ? ' more' : '');
+      tray.appendChild(d);
+    });
   }
 
   el('btn-shuffle').addEventListener('click', function(){
+    if(state.phase === 'extra'){ renderResult(); show('result'); return; }
     if(state.picked.length && !confirm('뽑은 카드를 취소하고 다시 섞을까요?')) return;
-    shuffleDeck(false);
+    shuffleDeck();
     el('hint').textContent = '카드를 다시 섞었어요';
   });
 
   /* ---------- 전달 ---------- */
-  el('btn-send').addEventListener('click', function(){ send(false); });
-  el('btn-retry').addEventListener('click', function(){ send(true); });
+  el('btn-send').addEventListener('click', function(){
+    if(state.phase === 'base') sendBase(); else sendExtra();
+  });
+  el('btn-retry').addEventListener('click', function(){
+    if(!state.last) return;
+    transmit(state.last.data);
+  });
 
-  function payload(){
-    return {
-      app:'hanitarot-pick', v:1,
-      name: state.name || '',
-      question: state.question || '',
-      count: state.picked.length,
-      cards: state.picked.map(function(p){ return { id:p.card.id, name:p.card.name, name_en:p.card.name_en }; }),
-      ts: new Date().toISOString(),
-      tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || '')
-    };
+  function entryOf(card, pos, extra){
+    return { id:card.id, name:card.name, name_en:card.name_en, pos:pos, extra:!!extra };
+  }
+  function stamp(){
+    return { ts:new Date().toISOString(), tz:(Intl.DateTimeFormat().resolvedOptions().timeZone || '') };
   }
 
-  function send(retry){
-    var data = payload();
-    var btn = retry ? el('btn-retry') : el('btn-send');
-    btn.disabled = true;
-
-    var finish = function(ok){
-      reveal(data, ok);
-      show('result');
+  function sendBase(){
+    var baseN = state.baseCount;
+    state.base = state.picked.slice(0, baseN);
+    state.extras = state.picked.slice(baseN);
+    var cards = state.base.map(function(c,i){ return entryOf(c, i+1, false); })
+      .concat(state.extras.map(function(c,i){ return entryOf(c, baseN + i + 1, true); }));
+    var s = stamp();
+    var data = {
+      app:'hanitarot-pick', v:2, kind:'base', spread: spreadKey(), sid: state.sid,
+      name: state.name || '', question: state.question || '',
+      count: cards.length, cards: cards, ts: s.ts, tz: s.tz
     };
+    state.last = { kind:'base', data:data };
+    transmit(data);
+  }
 
-    if(!state.topic){
-      finish(null);
-      return;
-    }
+  function sendExtra(){
+    var already = state.extras.length;
+    var picked = state.picked.slice();
+    var cards = picked.map(function(c,i){ return entryOf(c, state.baseCount + already + i + 1, true); });
+    var s = stamp();
+    var data = {
+      app:'hanitarot-pick', v:2, kind:'extra', spread: spreadKey(), sid: state.sid,
+      name: state.name || '', question: state.question || '',
+      count: cards.length, cards: cards, ts: s.ts, tz: s.tz
+    };
+    state.extras = state.extras.concat(picked);
+    state.last = { kind:'extra', data:data };
+    transmit(data);
+  }
+
+  function transmit(data){
+    el('btn-send').disabled = true;
+    el('btn-retry').disabled = true;
+
+    if(!state.topic){ finishSend(null); return; }
 
     var controller = ('AbortController' in window) ? new AbortController() : null;
     var timer = setTimeout(function(){ if(controller) controller.abort(); }, 9000);
@@ -428,39 +608,37 @@
       signal: controller ? controller.signal : undefined
     }).then(function(r){
       clearTimeout(timer);
-      finish(r.ok);
+      finishSend(r.ok);
     }).catch(function(){
       clearTimeout(timer);
-      finish(false);
+      finishSend(false);
     });
   }
 
-  function reveal(data, ok){
-    var box = el('revealed');
-    box.innerHTML = '';
-    data.cards.forEach(function(c, i){
-      var d = document.createElement('div');
-      d.className = 'rcard';
-      d.style.animationDelay = (i*0.11) + 's';
-      var img = document.createElement('img');
-      var found = CARDS.filter(function(x){ return x.id === c.id; })[0];
-      img.src = found ? found.img : '';
-      img.alt = c.name;
-      var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = c.name;
-      d.appendChild(img); d.appendChild(nm);
-      box.appendChild(d);
-    });
+  function finishSend(ok){
+    renderResult();
+    setDone(ok);
+    show('result');
+    if(ok === false){ el('btn-retry').hidden = false; el('btn-retry').disabled = false; }
+  }
 
+  function setDone(ok){
+    var extraRound = state.last && state.last.kind === 'extra';
     if(ok === true){
       el('done-title').textContent = '전송이 완료되었습니다';
-      el('done-sub').textContent = '선택하신 카드가 잘 전달되었어요. 감사합니다.';
+      el('done-sub').textContent = extraRound
+        ? '추가카드가 상담사 선생님께 전달되었어요.'
+        : '선택하신 카드가 잘 전달되었어요. 감사합니다.';
       el('warn').hidden = true; el('btn-retry').hidden = true;
     }else if(ok === false){
       el('done-title').textContent = '전달이 잠시 지연되고 있어요';
-      el('done-sub').textContent = '뽑으신 카드는 아래에 그대로 남아 있어요.';
+      el('done-sub').textContent = extraRound
+        ? '추가카드는 아래에 그대로 남아 있어요.'
+        : '뽑으신 카드는 아래에 그대로 남아 있어요.';
       el('warn').hidden = false;
       el('warn').textContent = '상담사 화면으로 아직 도착하지 않았습니다. 잠시 후 다시 전달해 주세요.';
       el('btn-retry').hidden = false; el('btn-retry').disabled = false;
+      el('extra-row').hidden = true; el('extra-note').hidden = true;
     }else{
       el('done-title').textContent = '카드가 준비되었습니다';
       el('done-sub').textContent = '이 화면을 상담사 선생님께 보여주세요.';
@@ -468,12 +646,74 @@
     }
   }
 
+  /* ---------- 결과 ---------- */
+  function imgFor(id){
+    var found = CARDS.filter(function(x){ return x.id === id; })[0];
+    return found ? found.img : '';
+  }
+
+  function renderGroup(box, cards, isExtra){
+    box.innerHTML = '';
+    box.classList.toggle('duo', !isExtra && cards.length === 2);
+    box.classList.toggle('solo', !isExtra && cards.length === 1);
+    cards.forEach(function(c, i){
+      var d = document.createElement('div');
+      d.className = 'rcard';
+      d.style.animationDelay = (i*0.09) + 's';
+      var shot = document.createElement('div');
+      shot.className = 'shot';
+      var img = document.createElement('img');
+      img.src = imgFor(c.id); img.alt = c.name || ''; img.loading = 'lazy';
+      var b = document.createElement('span');
+      b.className = 'badge' + (isExtra ? ' plus' : '');
+      b.textContent = isExtra ? '+' + (i+1) : String(i+1);
+      shot.appendChild(img); shot.appendChild(b);
+      var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = c.name || '';
+      d.appendChild(shot); d.appendChild(nm);
+      box.appendChild(d);
+    });
+  }
+
+  function renderResult(){
+    renderGroup(el('revealed'), state.base, false);
+    if(state.extras.length){
+      el('extra-block').hidden = false;
+      renderGroup(el('extra-revealed'), state.extras, true);
+    }else{
+      el('extra-block').hidden = true;
+    }
+    updateExtraUI();
+  }
+
+  function updateExtraUI(){
+    var max = state.extraMax, have = state.extras.length;
+    if(!max){ el('extra-row').hidden = true; el('extra-note').hidden = true; return; }
+    if(have >= max){
+      el('extra-row').hidden = true;
+      el('extra-note').hidden = false;
+      el('extra-note').textContent = '추가카드를 ' + max + '장 모두 뽑았습니다.';
+      return;
+    }
+    el('extra-row').hidden = false;
+    el('btn-extra').textContent = have ? '+ 추가카드 1장 더 뽑기' : '+ 추가카드 뽑기 (최대 2장)';
+    el('extra-note').hidden = false;
+    el('extra-note').textContent = have ? '한 장 더 뽑을 수 있어요' : '남은 카드에서 1~2장을 더 뽑을 수 있어요';
+  }
+
+  el('btn-extra').addEventListener('click', function(){
+    if(!CARDS.length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
+    beginExtra();
+  });
+
   el('btn-copy').addEventListener('click', function(){
-    var d = payload();
     var lines = ['HANITAROT 카드 뽑기'];
-    if(d.name) lines.push('이름: ' + d.name);
-    if(d.question) lines.push('질문: ' + d.question);
-    d.cards.forEach(function(c, i){ lines.push((i+1) + '. ' + c.name); });
+    if(state.name) lines.push('이름: ' + state.name);
+    if(state.question) lines.push('질문: ' + state.question);
+    state.base.forEach(function(c, i){ lines.push((i+1) + '. ' + c.name); });
+    if(state.extras.length){
+      lines.push('[추가카드]');
+      state.extras.forEach(function(c, i){ lines.push('추가' + (i+1) + '. ' + c.name); });
+    }
     var text = lines.join('\n');
     var done = function(){ toast('결과를 복사했어요'); };
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -489,6 +729,153 @@
     document.body.appendChild(ta); ta.select();
     try{ document.execCommand('copy'); cb(); }catch(e){ toast('복사가 되지 않았어요'); }
     document.body.removeChild(ta);
+  }
+
+  syncChips();
+})();
+</script>
+
+<script>
+/* 수묵 그림자 안개 — 아주 느리게 흐르는 먹빛 안개와 그림자 입자 */
+(function(){
+  "use strict";
+  var c = document.getElementById('mist');
+  if(!c || !c.getContext) return;
+  var ctx = c.getContext('2d', { alpha:true });
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, DPR = 1;
+  var blobs = [], motes = [], spriteBlob = null, spriteMote = null, spriteDrop = null;
+  var raf = null, last = 0, t0 = 0;
+
+  function sprite(size, stops){
+    var s = document.createElement('canvas');
+    s.width = s.height = size;
+    var g = s.getContext('2d');
+    var r = size/2;
+    var rg = g.createRadialGradient(r, r, r*0.02, r, r, r);
+    stops.forEach(function(st){ rg.addColorStop(st[0], st[1]); });
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(r, r, r, 0, Math.PI*2); g.fill();
+    return s;
+  }
+
+  function buildSprites(){
+    /* 부드러운 먹 안개 */
+    spriteBlob = sprite(256, [
+      [0,'rgba(233,226,211,.42)'],
+      [.28,'rgba(206,199,186,.24)'],
+      [.58,'rgba(150,146,138,.08)'],
+      [1,'rgba(120,118,112,0)']
+    ]);
+    /* 작은 그림자 입자 */
+    spriteMote = sprite(32, [
+      [0,'rgba(233,226,211,.85)'],
+      [.35,'rgba(220,213,199,.30)'],
+      [1,'rgba(200,195,185,0)']
+    ]);
+    /* 붉은 먹방울 */
+    spriteDrop = sprite(32, [
+      [0,'rgba(160,80,78,.8)'],
+      [.4,'rgba(138,63,63,.26)'],
+      [1,'rgba(120,50,50,0)']
+    ]);
+  }
+
+  function seed(){
+    blobs = [];
+    motes = [];
+    var small = W < 480;
+    var nb = small ? 3 : 5;
+    for(var i = 0; i < nb; i++){
+      var big = i < 2;
+      blobs.push({
+        x: Math.random(),
+        y: 0.05 + Math.random()*0.9,
+        r: (big ? 0.42 : 0.26) * Math.min(W, H*0.9) * (0.8 + Math.random()*0.5),
+        sy: big ? 0.62 : 0.5,
+        a: big ? 0.085 : 0.055,
+        sp: 0.006 + Math.random()*0.008,
+        sp1: 0.05 + Math.random()*0.08,
+        amp: 0.03 + Math.random()*0.05,
+        ph: Math.random()*Math.PI*2
+      });
+    }
+    var nm = small ? 18 : 30;
+    for(var j = 0; j < nm; j++){
+      var isDrop = j % 6 === 0;
+      motes.push({
+        x: Math.random(),
+        y: Math.random(),
+        s: isDrop ? 2.2 + Math.random()*2.4 : 1 + Math.random()*2.2,
+        a: isDrop ? 0.10 + Math.random()*0.12 : 0.10 + Math.random()*0.26,
+        vx: (Math.random()*0.5 + 0.25) * (Math.random() < 0.5 ? -1 : 1),
+        vy: -(0.10 + Math.random()*0.32),
+        sway: 0.4 + Math.random()*1.2,
+        ph: Math.random()*Math.PI*2,
+        drop: isDrop
+      });
+    }
+  }
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    c.width = Math.round(W*DPR); c.height = Math.round(H*DPR);
+    c.style.width = W + 'px'; c.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    seed();
+    draw(0);
+  }
+
+  function draw(ms){
+    var tm = ms / 1000;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+
+    for(var i = 0; i < blobs.length; i++){
+      var b = blobs[i];
+      var x = b.x*W + Math.sin(tm*b.sp + b.ph) * b.amp * W * 2.2;
+      var y = b.y*H + Math.cos(tm*b.sp*0.72 + b.ph) * b.amp * H * 1.4;
+      var rr = b.r * (1 + 0.05*Math.sin(tm*b.sp1 + b.ph));
+      ctx.globalAlpha = b.a * (0.72 + 0.28*Math.sin(tm*b.sp1*0.8 + b.ph));
+      ctx.drawImage(spriteBlob, x - rr, y - rr*b.sy, rr*2, rr*2*b.sy);
+    }
+
+    for(var j = 0; j < motes.length; j++){
+      var m = motes[j];
+      var mx = (m.x + tm*m.vx*0.006 + Math.sin(tm*0.25*m.sway + m.ph)*0.012) % 1.15;
+      if(mx < 0) mx += 1.15;
+      var my = (m.y + tm*m.vy*0.006) % 1.1;
+      if(my < 0) my += 1.1;
+      var px = mx*W, py = my*H;
+      var size = m.s * (1 + 0.12*Math.sin(tm*0.6 + m.ph));
+      ctx.globalAlpha = m.a * (0.55 + 0.45*Math.sin(tm*0.4 + m.ph));
+      ctx.drawImage(m.drop ? spriteDrop : spriteMote, px - size*2, py - size*2, size*4, size*4);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function loop(ms){
+    if(document.hidden){ raf = null; return; }
+    if(ms - last > 34){ draw(ms - t0); last = ms; }
+    raf = requestAnimationFrame(loop);
+  }
+
+  buildSprites();
+  resize();
+  if(!reduce){
+    t0 = performance.now();
+    raf = requestAnimationFrame(loop);
+    var rt = null;
+    window.addEventListener('resize', function(){
+      clearTimeout(rt);
+      rt = setTimeout(function(){ resize(); }, 220);
+    });
+    document.addEventListener('visibilitychange', function(){
+      if(!document.hidden && !raf){ t0 = performance.now(); last = 0; raf = requestAnimationFrame(loop); }
+    });
   }
 })();
 </script>

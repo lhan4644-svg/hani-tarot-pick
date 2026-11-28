@@ -80,10 +80,17 @@
   .who{font-family:var(--serif);font-size:16px;letter-spacing:.02em}
   .when{font-size:11px;color:var(--ivory-faint);letter-spacing:.04em;white-space:nowrap}
   .q{font-family:var(--serif);font-size:13px;line-height:1.7;color:var(--ivory-dim);margin:7px 0 0;border-left:1px solid rgba(138,63,63,.55);padding-left:10px}
-  .cards{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
-  .cc{width:72px;text-align:center}
-  .cc img{width:72px;height:108px;object-fit:cover;border-radius:6px;box-shadow:0 8px 18px -12px #000, 0 0 0 1px rgba(233,226,211,.1);display:block;background:#121316}
-  .cc .n{font-family:var(--serif);font-size:11px;color:var(--ivory-dim);margin-top:6px;line-height:1.3}
+  .cards{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:12px}
+  .cc{position:relative;flex:1 1 64px;max-width:104px;min-width:0;text-align:center}
+  @media (max-width:560px){.cc{flex:1 1 28%;max-width:none}}
+  .cc img{width:100%;height:auto;object-fit:cover;border-radius:6px;box-shadow:0 8px 18px -12px #000, 0 0 0 1px rgba(233,226,211,.1);display:block;background:#121316}
+  .cc .num{position:absolute;top:4px;left:4px;min-width:17px;height:17px;padding:0 4px;border-radius:5px;background:rgba(9,10,12,.84);border:1px solid rgba(233,226,211,.34);color:var(--ivory);font-family:var(--serif);font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center}
+  .cc .num.plus{background:rgba(138,63,63,.92);border-color:rgba(233,226,211,.3)}
+  .cc .n{font-family:var(--serif);font-size:10.5px;color:var(--ivory-dim);margin-top:5px;line-height:1.3}
+  .cards-label{flex:1 0 100%;display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.16em;color:#d8b0b0;margin:2px 0 0}
+  .cards-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(138,63,63,.45),transparent)}
+  .tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:999px;border:1px solid rgba(138,63,63,.7);background:rgba(138,63,63,.18);color:#e0bcbc;font-family:var(--sans);font-size:9.5px;letter-spacing:.1em;vertical-align:middle}
+  .hintline{font-size:11px;line-height:1.65;color:var(--ivory-faint);letter-spacing:.02em;margin:8px 1px 0}
   .empty{color:var(--ivory-faint);font-size:12.5px;line-height:1.9;text-align:center;padding:26px 10px;letter-spacing:.02em}
   .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:rgba(233,226,211,.94);color:#15161a;font-size:12.5px;padding:11px 18px;border-radius:999px;opacity:0;transition:.28s;pointer-events:none;z-index:60}
   .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -107,8 +114,14 @@
     <input type="text" id="lk-name" placeholder="이름 또는 닉네임" maxlength="24" autocomplete="off">
     <label>질문 <span style="color:rgba(233,226,211,.28)">· 선택</span></label>
     <input type="text" id="lk-q" placeholder="질문을 미리 넣어둘 수 있어요" maxlength="200" autocomplete="off">
-    <label>장수</label>
-    <select id="lk-n"><option value="1">1장</option><option value="3" selected>3장</option><option value="5">5장</option><option value="7">7장</option></select>
+    <label>배열법</label>
+    <select id="lk-n">
+      <option value="1">1장 (원카드)</option>
+      <option value="3" selected>3카드 (3장)</option>
+      <option value="6">미니 켈틱 (6장)</option>
+      <option value="8">미니 켈틱 + 추가 2장 (8장)</option>
+    </select>
+    <p class="hintline">3카드 · 미니 켈틱은 뽑은 뒤 남은 카드에서 추가카드를 2장까지 더 뽑을 수 있습니다. 8장은 처음부터 6+2로 함께 뽑습니다.</p>
     <div class="btnrow">
       <button class="solid" id="btn-mklink">링크 복사</button>
       <button id="btn-preview">미리보기 열기</button>
@@ -213,8 +226,11 @@
   /* ---------- 링크 ---------- */
   function buildLink(){
     var p = new URLSearchParams();
+    var n = el('lk-n').value;
+    var sk = n === '1' ? 'single' : n === '3' ? 'three' : n === '6' ? 'celtic' : 'celtic8';
     p.set('t', topic);
-    p.set('n', el('lk-n').value);
+    p.set('spread', sk);
+    p.set('n', n);
     var nm = el('lk-name').value.trim().slice(0,24);
     var q = el('lk-q').value.trim().slice(0,200);
     if(nm) p.set('name', nm);
@@ -286,27 +302,42 @@
       var top = document.createElement('div'); top.className = 'entry-top';
       var who = document.createElement('div'); who.className = 'who';
       who.textContent = h.name ? h.name : '이름 없음';
+      if(h.kind === 'extra' || h._extraAt){
+        var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '추가카드';
+        who.appendChild(tag);
+      }
       var when = document.createElement('div'); when.className = 'when'; when.textContent = fmtTime(h.ts);
       top.appendChild(who); top.appendChild(when); d.appendChild(top);
       if(h.question){
         var q = document.createElement('p'); q.className = 'q'; q.textContent = h.question; d.appendChild(q);
       }
       var box = document.createElement('div'); box.className = 'cards';
-      (h.cards||[]).forEach(function(c){
-        var meta = cardMap[c.id] || {};
-        var cc = document.createElement('div'); cc.className = 'cc';
-        var img = document.createElement('img');
-        img.src = meta.img || ('cards/' + c.id + '.jpg');
-        img.alt = c.name || '';
-        img.loading = 'lazy';
-        var n = document.createElement('div'); n.className = 'n'; n.textContent = c.name || c.id;
-        cc.appendChild(img); cc.appendChild(n);
-        box.appendChild(cc);
-      });
+      var all = h.cards || [];
+      var base = all.filter(function(c){ return !c.extra; });
+      var extra = all.filter(function(c){ return c.extra; });
+      base.forEach(function(c, k){ box.appendChild(cardNode(c, String(k+1), false)); });
+      if(extra.length){
+        var lab = document.createElement('div'); lab.className = 'cards-label'; lab.textContent = '추가카드';
+        box.appendChild(lab);
+        extra.forEach(function(c, k){ box.appendChild(cardNode(c, '+' + (k+1), true)); });
+      }
       d.appendChild(box);
       feed.appendChild(d);
     });
   }
+  function cardNode(c, badge, plus){
+    var meta = cardMap[c.id] || {};
+    var cc = document.createElement('div'); cc.className = 'cc';
+    var img = document.createElement('img');
+    img.src = meta.img || ('cards/' + c.id + '.jpg');
+    img.alt = c.name || '';
+    img.loading = 'lazy';
+    var b = document.createElement('span'); b.className = 'num' + (plus ? ' plus' : ''); b.textContent = badge;
+    var n = document.createElement('div'); n.className = 'n'; n.textContent = c.name || c.id;
+    cc.appendChild(img); cc.appendChild(b); cc.appendChild(n);
+    return cc;
+  }
+
   el('btn-clear').addEventListener('click', function(){
     if(!confirm('받은 카드 기록을 모두 지울까요? (되돌릴 수 없습니다)')) return;
     history = []; seen = {}; saveHistory(); renderFeed(); toast('기록을 지웠어요');
@@ -317,8 +348,9 @@
     if(!ids.length){ toast('카드 목록을 아직 불러오지 못했어요'); return; }
     var c = cardMap[ids[Math.floor(Math.random()*ids.length)]];
     var data = {
-      app:'hanitarot-pick', v:1, name:'테스트', question:'수신 확인용 테스트입니다', count:1,
-      cards:[{ id:c.id, name:c.name, name_en:c.name_en }],
+      app:'hanitarot-pick', v:2, kind:'base', spread:'one', sid:'test' + Date.now().toString(36),
+      name:'테스트', question:'수신 확인용 테스트입니다', count:1,
+      cards:[{ id:c.id, name:c.name, name_en:c.name_en, pos:1, extra:false }],
       ts:new Date().toISOString(), tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'')
     };
     fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
@@ -383,6 +415,25 @@
   }
 
   function onCard(entry){
+    if(entry.kind === 'extra' && entry.sid){
+      var target = null;
+      for(var i = 0; i < history.length; i++){
+        if(history[i].sid === entry.sid && history[i].kind !== 'extra'){ target = history[i]; break; }
+      }
+      if(target){
+        history.forEach(function(h){ h._fresh = false; });
+        target.cards = (target.cards || []).concat(entry.cards || []);
+        target._extraAt = entry.ts;
+        target._fresh = true;
+        history.splice(history.indexOf(target), 1);
+        history.unshift(target);
+        saveHistory(); renderFeed();
+        if(soundOn) chime();
+        toast('추가카드가 도착했어요');
+        document.title = '● ' + (entry.name || '추가카드') + ' · HANITARoT';
+        return;
+      }
+    }
     history.forEach(function(h){ h._fresh = false; });
     entry._fresh = true;
     history.unshift(entry);

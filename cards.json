@@ -1,8 +1,8 @@
 {
- "_note": "available=false 카드는 뽑기 풀에서 제외됩니다. cards/에 해당 이미지를 넣고 available을 true로 바꾸면 그대로 활성화됩니다.",
- "version": "2026-11-28",
+ "_note": "available=false 카드는 뽑기 풀에서 제외됩니다. 현재 78장 전부 활성화되어 있습니다.",
+ "version": "2026-11-28b",
  "total": 78,
- "active": 74,
+ "active": 78,
  "cards": [
   {
    "id": "fool",
@@ -752,8 +752,7 @@
    "arcana": "minor",
    "suit": "wands",
    "img": "cards/ace_wands.jpg",
-   "available": false,
-   "note": "이미지 추가 후 available을 true로 바꾸면 자동으로 뽑기 풀에 포함됩니다."
+   "available": true
   },
   {
    "id": "ace_cups",
@@ -763,8 +762,7 @@
    "arcana": "minor",
    "suit": "cups",
    "img": "cards/ace_cups.jpg",
-   "available": false,
-   "note": "이미지 추가 후 available을 true로 바꾸면 자동으로 뽑기 풀에 포함됩니다."
+   "available": true
   },
   {
    "id": "ace_swords",
@@ -774,8 +772,7 @@
    "arcana": "minor",
    "suit": "swords",
    "img": "cards/ace_swords.jpg",
-   "available": false,
-   "note": "이미지 추가 후 available을 true로 바꾸면 자동으로 뽑기 풀에 포함됩니다."
+   "available": true
   },
   {
    "id": "ace_pentacles",
@@ -785,8 +782,7 @@
    "arcana": "minor",
    "suit": "pentacles",
    "img": "cards/ace_pentacles.jpg",
-   "available": false,
-   "note": "이미지 추가 후 available을 true로 바꾸면 자동으로 뽑기 풀에 포함됩니다."
+   "available": true
   }
  ]
 }
