@@ -211,14 +211,14 @@
   <!-- 1. 시작 -->
   <section class="screen active" id="s-intro">
     <p class="lead">
-      마음속 질문을 떠올려 주세요
+      <span id="lead-title">마음속 질문을 떠올려 주세요</span>
       <small id="lead-note">뽑은 카드는 상담사에게 전달됩니다</small>
     </p>
-    <div class="field">
+    <div class="field" id="f-name">
       <label>이름 <span>· 선택</span></label>
       <input type="text" id="in-name" placeholder="이름 또는 닉네임" autocomplete="off" maxlength="24">
     </div>
-    <div class="field">
+    <div class="field" id="f-q">
       <label>질문 <span>· 선택</span></label>
       <textarea id="in-q" rows="2" placeholder="지금 마음에 있는 질문 (없으면 비워두세요)" maxlength="200"></textarea>
     </div>
@@ -343,7 +343,13 @@
       CARDS = (data.cards||[]).filter(function(c){ return c.available && c.img; });
       if(!CARDS.length){ toast('카드 데이터를 불러오지 못했어요'); return; }
       syncChips();
-      if(qs('name') || qs('q') || qs('n') || qs('spread')) startSession();
+      /* 배열법(spread·n)까지 정해진 링크 → 바로 뽑기 / 이름만 있는 링크 → 배열법 선택 화면 */
+      var spRaw = (qs('spread') || '').trim();
+      var nRaw = parseInt(qs('n'), 10);
+      var hasSpread = !!spRaw || !!BY_N[nRaw];
+      if(hasSpread) startSession();
+      else if(state.name) showPicker();
+      else if(qs('q')) startSession();
       var rz = null;
       window.addEventListener('resize', function(){
         if(!screens.draw.classList.contains('active')) return;
@@ -363,11 +369,25 @@
     var b = e.target.closest('.chip'); if(!b) return;
     [].forEach.call(this.children, function(c){ c.classList.remove('on'); });
     b.classList.add('on'); state.total = parseInt(b.dataset.n,10);
+    el('btn-start').disabled = false;
   });
+
+  /* 이름만 지정된 링크: 이름·질문 입력 칸은 숨기고 배열법(3·6·10)만 고르게 한다 */
+  function showPicker(){
+    state.total = 0;
+    state.baseCount = 0;
+    if(el('f-name')) el('f-name').hidden = true;
+    if(el('f-q')) el('f-q').hidden = true;
+    if(el('lead-title')) el('lead-title').textContent = state.name + '님, 배열법을 골라주세요';
+    syncChips();
+    el('btn-start').disabled = true;
+  }
+
   el('btn-start').addEventListener('click', function(){
     if(!CARDS.length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
-    state.name = el('in-name').value.trim().slice(0,24);
-    state.question = el('in-q').value.trim().slice(0,200);
+    if(!state.total){ toast('배열법을 먼저 골라주세요'); return; }
+    if(el('in-name')) state.name = el('in-name').value.trim().slice(0,24);
+    if(el('in-q')) state.question = el('in-q').value.trim().slice(0,200);
     startSession();
   });
 
