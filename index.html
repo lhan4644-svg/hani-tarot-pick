@@ -379,7 +379,9 @@
   }
 
   /* 이름만 지정된 링크: 이름·질문 입력 칸은 숨기고 배열법(3·6·10)만 고르게 한다 */
+  var pickerMode = false;
   function showPicker(){
+    pickerMode = true;
     state.total = 0;
     state.baseCount = 0;
     if(el('f-name')) el('f-name').hidden = true;
@@ -392,8 +394,10 @@
   el('btn-start').addEventListener('click', function(){
     if(!CARDS.length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
     if(!state.total){ toast('배열법을 먼저 골라주세요'); return; }
-    if(el('in-name')) state.name = el('in-name').value.trim().slice(0,24);
-    if(el('in-q')) state.question = el('in-q').value.trim().slice(0,200);
+    if(!pickerMode){                      // 입력 칸이 숨은 모드에서는 링크의 name·q를 그대로 둔다
+      if(el('in-name')) state.name = el('in-name').value.trim().slice(0,24);
+      if(el('in-q')) state.question = el('in-q').value.trim().slice(0,200);
+    }
     startSession();
   });
 
