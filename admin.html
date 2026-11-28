@@ -91,12 +91,12 @@
   .cards-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(138,63,63,.45),transparent)}
 
   /* 배열법 모양대로 보여주기 (3카드 / 미니 켈틱 / 켈틱 크로스) */
-  .spread{display:grid;gap:10px 7px;margin:12px auto 0;align-items:start;justify-items:stretch}
-  .spread .cc{position:relative;flex:none;width:100%;max-width:none;min-width:0;text-align:center}
-  .spread .cc .n{font-size:9.5px;line-height:1.28}
-  .spread.s-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 10px;max-width:430px}
-  .spread.s-six{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);max-width:360px}
-  .spread.s-ten{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:9px 6px;max-width:450px}
+  .spread-grid{display:grid;gap:10px 7px;margin:12px auto 0;align-items:start;justify-items:stretch}
+  .spread-grid .cc{position:relative;flex:none;width:100%;max-width:none;min-width:0;text-align:center}
+  .spread-grid .cc .n{font-size:9.5px;line-height:1.28}
+  .spread-grid.s-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 10px;max-width:430px}
+  .spread-grid.s-six{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);max-width:360px}
+  .spread-grid.s-ten{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:9px 6px;max-width:450px}
   .cards.extras{margin-top:14px}
   .tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:999px;border:1px solid rgba(138,63,63,.7);background:rgba(138,63,63,.18);color:#e0bcbc;font-family:var(--sans);font-size:9.5px;letter-spacing:.1em;vertical-align:middle}
   .hintline{font-size:11px;line-height:1.65;color:var(--ivory-faint);letter-spacing:.02em;margin:8px 1px 0}
@@ -459,7 +459,7 @@
       var extra = all.filter(function(c){ return c.extra; });
       var lay = spreadLayout(h, base.length);
       var box = document.createElement('div');
-      box.className = lay ? ('spread ' + lay.cls) : 'cards';
+      box.className = lay ? ('spread-grid ' + lay.cls) : 'cards';
       base.forEach(function(c, k){
         var pos = (c && c.pos) ? parseInt(c.pos, 10) : (k + 1);
         if(isNaN(pos)) pos = k + 1;
