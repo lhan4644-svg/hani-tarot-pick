@@ -67,7 +67,7 @@
   .toggle input:checked + i{background:rgba(138,63,63,.65)}
   .toggle input:checked + i::after{left:17px;background:#f1ead9}
 
-  .linkprev{margin-top:10px;padding:10px 12px;border:1px dashed rgba(233,226,211,.16);border-radius:10px;font-size:11.5px;color:var(--ivory-faint);word-break:break-all;line-height:1.6;min-height:38px}
+  .linkprev{margin-top:10px;padding:9px 12px;border:1px dashed rgba(233,226,211,.16);border-radius:10px;font-size:11px;color:var(--ivory-faint);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   .feed-head{display:flex;align-items:center;justify-content:space-between;margin:26px 0 10px}
   .feed-head h2{margin:0;font-family:var(--serif);font-size:13px;font-weight:400;letter-spacing:.18em;color:var(--ivory-dim)}
@@ -208,7 +208,6 @@
       <option value="8">미니 켈틱 + 추가 2장 (8장)</option>
       <option value="10">켈틱 크로스 (10장)</option>
     </select>
-    <p class="hintline">3카드 · 미니 켈틱 · 켈틱 크로스는 뽑은 뒤 남은 카드에서 추가카드를 2장까지 더 뽑을 수 있습니다. 8장은 처음부터 6+2로 함께 뽑습니다.</p>
     <div class="btnrow">
       <button class="solid" id="btn-mklink">링크 복사</button>
       <button id="btn-preview">미리보기 열기</button>
@@ -240,7 +239,7 @@
   <div class="feed-head">
     <h2>받은 카드</h2><span class="count" id="count">0건</span>
   </div>
-  <div id="feed"><div class="empty">아직 받은 카드가 없습니다.<br>내담자가 [카드 전달하기]를 누르면 여기에 바로 나타납니다.</div></div>
+  <div id="feed"><div class="empty">받은 카드가 없습니다</div></div>
 </div>
 <div class="modal" id="pickModal" hidden>
   <div class="bg" id="pmBg"></div>
@@ -261,11 +260,11 @@
       <span class="ind-num" id="pmIndNum">1 / 1</span>
       <div class="spread-bar" id="pmBarBox"><i id="pmBar"></i></div>
     </div>
-    <p class="swipe-hint" id="pmHint"><span class="arw">&#8596;</span> 좌우로 밀어서 고르세요 · 한 번 더 누르면 취소</p>
+    <p class="swipe-hint" id="pmHint"><span class="arw">&#8596;</span> 좌우로 밀어 고르기 · 다시 누르면 취소</p>
     <div class="pm-tray" id="pmTray"><span class="empty">고른 카드가 여기에 모입니다</span></div>
     <div class="pm-actions">
       <button class="quick" id="pmQuick" type="button">1장 바로 뽑기</button>
-      <button class="solid" id="pmSave" type="button" disabled>선택한 카드 넣기</button>
+      <button class="solid" id="pmSave" type="button" disabled>넣기</button>
     </div>
   </div>
 </div>
@@ -408,7 +407,7 @@
     var feed = el('feed');
     el('count').textContent = history.length + '건';
     if(!history.length){
-      feed.innerHTML = '<div class="empty">아직 받은 카드가 없습니다.<br>내담자가 [카드 전달하기]를 누르면 여기에 바로 나타납니다.</div>';
+      feed.innerHTML = '<div class="empty">받은 카드가 없습니다</div>';
       return;
     }
     feed.innerHTML = '';
@@ -445,7 +444,7 @@
         var act = document.createElement('div'); act.className = 'entry-act';
         var ab = document.createElement('button');
         ab.type = 'button';
-        ab.textContent = '+ 내가 추가카드 뽑기 (남은 ' + remainExtra + '장)';
+        ab.textContent = '+ 내가 추가카드 뽑기 (' + remainExtra + '장)';
         ab.addEventListener('click', function(){ openPickModal(i); });
         act.appendChild(ab);
         if(h._manual){
@@ -607,8 +606,7 @@
     who.textContent = h.name ? h.name : '이름 없음';
     var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = '직접 뽑기';
     who.appendChild(tg);
-    el('pmSub').textContent = '이미 뽑은 ' + (h.cards || []).length + '장을 뺀 ' + pool.length + '장 중에서 ' +
-      PM.limit + '장까지 고를 수 있어요. 고른 카드는 이 내담자 기록의 추가카드로 바로 저장됩니다.';
+    el('pmSub').textContent = '남은 ' + pool.length + '장 · 최대 ' + PM.limit + '장';
     el('pmHint').classList.remove('dim');
     el('pickModal').hidden = false;
     document.body.style.overflow = 'hidden';
@@ -752,7 +750,7 @@
     tray.innerHTML = '';
     if(!PM.picked.length){
       var em = document.createElement('span'); em.className = 'empty';
-      em.textContent = '고른 카드가 여기에 모입니다';
+      em.textContent = '고른 카드가 여기 모입니다';
       tray.appendChild(em);
     }else{
       PM.picked.forEach(function(oi){
@@ -770,7 +768,7 @@
     }
     var btn = el('pmSave');
     btn.disabled = !PM.picked.length;
-    btn.textContent = PM.picked.length ? '선택한 카드 ' + PM.picked.length + '장 넣기' : '선택한 카드 넣기';
+    btn.textContent = PM.picked.length ? PM.picked.length + '장 넣기' : '넣기';
   }
 
   function commitPm(orderIdx){

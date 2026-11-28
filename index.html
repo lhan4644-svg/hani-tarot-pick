@@ -154,14 +154,8 @@
   .spread-bar::after{content:"";position:absolute;left:0;right:0;top:-11px;bottom:-11px}
   .spread-bar i{position:absolute;top:-1px;bottom:-1px;left:0;width:30%;border-radius:2px;background:rgba(233,226,211,.45)}
 
-  .swipe-hint{
-    display:flex;align-items:center;justify-content:center;gap:7px;margin:13px 0 0;
-    font-size:11.5px;letter-spacing:.05em;color:rgba(233,226,211,.44);transition:opacity .5s;
-  }
-  .swipe-hint .arw{font-size:13px;line-height:1;color:rgba(180,110,110,.95)}
-  .swipe-hint.dim{opacity:.3}
-
-  .hint{text-align:center;font-size:11.5px;letter-spacing:.06em;color:rgba(233,226,211,.3);margin:9px 0 0}
+  .hint{text-align:center;font-size:11.5px;letter-spacing:.05em;color:rgba(233,226,211,.46);margin:13px 0 0}
+  .hint .arw{color:rgba(180,110,110,.95);font-size:12.5px}
   .tray{display:flex;justify-content:center;gap:8px;min-height:56px;margin-top:16px;align-items:center}
   .tray .mini{
     width:36px;height:52px;border-radius:4px;background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;
@@ -221,8 +215,8 @@
   <!-- 1. 시작 -->
   <section class="screen active" id="s-intro">
     <p class="lead">
-      마음속 질문을 떠올린 뒤,<br>카드 앞에서 잠시 숨을 골라주세요.
-      <small>뽑으신 카드는 상담사 선생님께 그대로 전달됩니다</small>
+      마음속 질문을 떠올려 주세요
+      <small>뽑은 카드는 상담사에게 전달됩니다</small>
     </p>
     <div class="field">
       <label>이름 <span>· 선택</span></label>
@@ -240,7 +234,6 @@
         <button class="chip" data-n="8"><b>8장</b><span>켈틱+추가 2장</span></button>
         <button class="chip" data-n="10"><b>10장</b><span>켈틱 크로스</span></button>
       </div>
-      <p class="tips">3카드 · 미니 켈틱 · 켈틱 크로스는 뽑은 뒤 남은 카드에서 추가카드를 2장까지 더 뽑을 수 있어요. 8장은 6+2장을 한 번에 뽑습니다.</p>
     </div>
     <div class="btn-row"><button class="btn primary" id="btn-start">카드 뽑기 시작</button></div>
   </section>
@@ -261,9 +254,8 @@
       <span class="ind-num" id="indNum">1 / 78</span>
       <div class="spread-bar" id="spreadBarBox"><i id="spreadBar"></i></div>
     </div>
-    <p class="swipe-hint" id="swipeHint"><span class="arw">&#8596;</span> 좌우로 밀어서 카드를 골라보세요</p>
-    <p class="hint" id="hint">카드를 한 장씩 눌러 뽑아주세요</p>
-    <div class="tray" id="tray"><span class="empty">아직 뽑은 카드가 없습니다</span></div>
+    <p class="hint" id="hint"><span class="arw">&#8596;</span> 좌우로 밀어 카드를 고르세요</p>
+    <div class="tray" id="tray"></div>
     <div class="btn-row">
       <button class="btn ghost" id="btn-shuffle">셔플</button>
       <button class="btn primary" id="btn-send" disabled>카드 전달하기</button>
@@ -272,10 +264,10 @@
 
   <!-- 3. 결과 -->
   <section class="screen" id="s-result">
-    <div class="done" id="done-title">전송이 완료되었습니다</div>
-    <p class="done-sub" id="done-sub">선택하신 카드가 잘 전달되었어요. 감사합니다.</p>
+    <div class="done" id="done-title">전달 완료</div>
+    <p class="done-sub" id="done-sub">카드가 상담사에게 전달되었습니다</p>
     <p class="warn" id="warn" hidden></p>
-    <h2 class="reveal-title" id="base-title">✨ 내가 뽑은 카드 ✨</h2>
+    <h2 class="reveal-title" id="base-title">내가 뽑은 카드</h2>
     <div class="revealed" id="revealed"></div>
 
     <div id="extra-block" hidden>
@@ -290,7 +282,6 @@
 
     <div class="btn-row"><button class="btn ghost" id="btn-copy">결과 텍스트 복사</button></div>
     <button class="btn primary" id="btn-retry" style="margin-top:10px" hidden>다시 전달하기</button>
-    <p class="foot">HANITAROT · TAROT READING</p>
   </section>
 </div>
 <div class="toast" id="toast"></div>
@@ -421,7 +412,7 @@
     state.limit = state.baseCount + state.upfrontExtra;
     state.minPick = state.limit;
     state.deck = CARDS.slice();
-    el('greet').textContent = (state.name ? state.name + '님, ' : '') + '마음이 가는 카드를 골라주세요';
+    el('greet').textContent = (state.name ? state.name + '님, ' : '') + '카드를 골라주세요';
     el('c-total').textContent = String(state.limit);
     el('c-now').textContent = '0';
     el('btn-shuffle').textContent = '셔플';
@@ -447,14 +438,14 @@
     var used = {};
     state.base.concat(state.extras).forEach(function(c){ used[c.id] = 1; });
     state.deck = CARDS.filter(function(c){ return !used[c.id]; });
-    el('greet').textContent = '추가로 뽑을 카드를 골라주세요';
+    el('greet').textContent = '추가카드를 골라주세요';
     el('c-total').textContent = String(remain);
     el('c-now').textContent = '0';
     el('q-line').hidden = true;
     el('btn-shuffle').textContent = '돌아가기';
     el('btn-send').textContent = '추가카드 전달하기';
     el('btn-send').disabled = true;
-    el('hint').textContent = remain === 1 ? '남은 카드에서 1장을 골라주세요' : '남은 카드에서 1~2장을 골라주세요';
+    el('hint').innerHTML = '<span class="arw">&#8596;</span> 남은 카드에서 ' + (remain === 1 ? '1장' : '1~2장') + '을 고르세요';
     renderTray();
     shuffleOrder();
     show('draw');
@@ -462,13 +453,8 @@
   }
 
   function baseHint(){
-    if(state.upfrontExtra){
-      if(state.picked.length >= state.limit) return '카드가 모두 준비되었어요. 전달하기를 눌러주세요';
-      if(state.picked.length >= state.baseCount) return '미니 켈틱 6장이 준비됐어요. 추가카드 ' + (state.limit - state.picked.length) + '장을 더 뽑아주세요';
-      return '미니 켈틱 6장 + 추가 2장, 모두 ' + state.limit + '장을 뽑아주세요';
-    }
-    if(state.picked.length >= state.limit) return '카드가 모두 준비되었어요. 전달하기를 눌러주세요';
-    return '카드를 한 장씩 눌러 뽑아주세요';
+    if(state.picked.length >= state.limit) return '카드 전달하기를 눌러주세요';
+    return (state.limit - state.picked.length) + '장 더 고르세요';
   }
 
   function shuffleOrder(){
@@ -558,12 +544,10 @@
     el('indNum').textContent = centerIndex() + ' / ' + state.order.length;
   }
 
-  function dimHint(){ el('swipeHint').classList.add('dim'); }
 
   function nudge(dir){
     if(!SP.view) return;
     wrap.scrollBy({ left: dir * Math.round(SP.view * 0.7), behavior: 'smooth' });
-    dimHint();
   }
   el('edgeL').addEventListener('click', function(e){ e.stopPropagation(); nudge(-1); });
   el('edgeR').addEventListener('click', function(e){ e.stopPropagation(); nudge(1); });
@@ -573,10 +557,9 @@
     var r = this.getBoundingClientRect();
     var ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
     wrap.scrollLeft = ratio * max;
-    dimHint();
   });
 
-  wrap.addEventListener('scroll', function(){ syncSpread(); dimHint(); }, { passive:true });
+  wrap.addEventListener('scroll', function(){ syncSpread(); }, { passive:true });
 
   /* 터치·마우스: 8px 넘게 움직이면 탭이 아니라 스크롤로 본다 */
   var TAP_SLOP = 8;
@@ -624,15 +607,13 @@
     flyToTray(slot);
     slot.classList.add('taken');
     setTimeout(function(){ slot.style.visibility = 'hidden'; }, 360);
-    dimHint();
 
     el('c-now').textContent = String(state.picked.length);
     renderTray();
     var enough = state.picked.length >= state.minPick;
     el('btn-send').disabled = !enough;
     if(state.phase === 'base') el('hint').textContent = baseHint();
-    else el('hint').textContent = enough ? '추가카드가 준비되었어요. 전달하기를 눌러주세요'
-      : (state.limit === 1 ? '남은 카드에서 1장을 골라주세요' : '남은 카드에서 1~2장을 골라주세요');
+    else el('hint').textContent = enough ? '추가카드 전달하기를 눌러주세요' : '한 장 더 고르세요';
     if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
   }
 
@@ -660,7 +641,7 @@
 
   function renderTray(){
     var tray = el('tray');
-    if(!state.picked.length){ tray.innerHTML = '<span class="empty">아직 뽑은 카드가 없습니다</span>'; return; }
+    if(!state.picked.length){ tray.innerHTML = ''; return; }
     tray.innerHTML = '';
     state.picked.forEach(function(_, i){
       var d = document.createElement('div');
@@ -756,23 +737,19 @@
   function setDone(ok){
     var extraRound = state.last && state.last.kind === 'extra';
     if(ok === true){
-      el('done-title').textContent = '전송이 완료되었습니다';
-      el('done-sub').textContent = extraRound
-        ? '추가카드가 상담사 선생님께 전달되었어요.'
-        : '선택하신 카드가 잘 전달되었어요. 감사합니다.';
+      el('done-title').textContent = '전달 완료';
+      el('done-sub').textContent = extraRound ? '추가카드가 전달되었습니다' : '카드가 상담사에게 전달되었습니다';
       el('warn').hidden = true; el('btn-retry').hidden = true;
     }else if(ok === false){
-      el('done-title').textContent = '전달이 잠시 지연되고 있어요';
-      el('done-sub').textContent = extraRound
-        ? '추가카드는 아래에 그대로 남아 있어요.'
-        : '뽑으신 카드는 아래에 그대로 남아 있어요.';
+      el('done-title').textContent = '전달이 지연되고 있어요';
+      el('done-sub').textContent = extraRound ? '추가카드는 아래에 그대로 있어요' : '카드는 아래에 그대로 있어요';
       el('warn').hidden = false;
-      el('warn').textContent = '상담사 화면으로 아직 도착하지 않았습니다. 잠시 후 다시 전달해 주세요.';
+      el('warn').textContent = '아직 도착하지 않았어요. 잠시 후 다시 전달해 주세요.';
       el('btn-retry').hidden = false; el('btn-retry').disabled = false;
       el('extra-row').hidden = true; el('extra-note').hidden = true;
     }else{
-      el('done-title').textContent = '카드가 준비되었습니다';
-      el('done-sub').textContent = '이 화면을 상담사 선생님께 보여주세요.';
+      el('done-title').textContent = '카드 준비 완료';
+      el('done-sub').textContent = '이 화면을 상담사에게 보여주세요';
       el('warn').hidden = true; el('btn-retry').hidden = true;
     }
   }
