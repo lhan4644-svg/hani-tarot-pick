@@ -398,20 +398,25 @@
   function loadHistory(){
     try{ history = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]'); }catch(e){ history = []; }
     if(!Array.isArray(history)) history = [];
-    history.forEach(function(h){ if(h.id) seen[h.id] = true; });
     try{
       var a = JSON.parse(localStorage.getItem(LS_SEEN) || '[]');
       if(Array.isArray(a)) seenIds = a.filter(function(x){ return typeof x === 'string'; }).slice(-300);
     }catch(e){ seenIds = []; }
     seenIds.forEach(function(id){ seen[id] = true; });   // 추가카드 메시지는 기록에 id 가 없어도 다시 더하지 않는다
+    history.forEach(function(h){ if(h.id) rememberSeen(h.id, true); });   // 기록 삭제 후 서버 캐시에서 되살아나지 않게
+    saveSeen();
     renderFeed();
   }
-  function rememberSeen(id){
+  function saveSeen(){
+    try{ localStorage.setItem(LS_SEEN, JSON.stringify(seenIds.slice(-300))); }catch(e){}
+  }
+  function rememberSeen(id, quiet){
+    if(!id) return;
     seen[id] = true;
     if(seenIds.indexOf(id) < 0){
       seenIds.push(id);
       if(seenIds.length > 300) seenIds = seenIds.slice(-300);
-      try{ localStorage.setItem(LS_SEEN, JSON.stringify(seenIds)); }catch(e){}
+      if(!quiet) saveSeen();
     }
   }
   function saveHistory(){
