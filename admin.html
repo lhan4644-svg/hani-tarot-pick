@@ -211,6 +211,9 @@
     <p class="hintline">3카드 · 미니 켈틱 · 켈틱 크로스는 뽑은 뒤 남은 카드에서 추가카드를 2장까지 더 뽑을 수 있습니다. 8장은 처음부터 6+2로 함께 뽑습니다.</p>
     <div class="btnrow">
       <button class="solid" id="btn-mklink">링크 복사</button>
+      <button id="btn-mknotice">안내문+링크 복사</button>
+    </div>
+    <div class="btnrow" style="margin-top:8px">
       <button id="btn-preview">미리보기 열기</button>
     </div>
     <div class="linkprev" id="linkprev">이름을 넣으면 링크가 만들어집니다.</div>
@@ -366,6 +369,23 @@
   el('btn-mklink').addEventListener('click', function(){
     var url = buildLink();
     copy(url, '상담 링크를 복사했어요');
+  });
+  function buildNotice(){
+    var url = buildLink();
+    var nm = el('lk-name').value.trim().slice(0,24);
+    var q = el('lk-q').value.trim();
+    var lines = [];
+    lines.push(nm ? nm + '님, 안녕하세요. 하니 타로입니다.' : '안녕하세요, 하니 타로입니다.');
+    lines.push('마음속으로 질문을 떠올리시고, 아래 링크에서 카드를 골라 전달해 주세요.');
+    if(q) lines.push('질문은 링크에 미리 적어두었습니다.');
+    lines.push('');
+    lines.push(url);
+    lines.push('');
+    lines.push('카드를 다 고르신 뒤 [카드 전달하기]를 누르면 제게 바로 전달됩니다.');
+    return lines.join('\n');
+  }
+  el('btn-mknotice').addEventListener('click', function(){
+    copy(buildNotice(), '안내문과 링크를 복사했어요');
   });
   el('btn-preview').addEventListener('click', function(){
     window.open(buildLink(), '_blank');
