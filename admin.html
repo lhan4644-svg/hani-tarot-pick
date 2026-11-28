@@ -582,14 +582,18 @@
   }
 
   /* ---------- 실시간 수신 ---------- */
-  /* SSE(실시간) + 3초 폴링(백업) 이중 수신.
+  /* SSE(실시간) + 폴링(백업) 이중 수신.
      iOS Safari 는 앱 전환·탭 전환 뒤 SSE 가 readyState 0 좀비로 남아 아무것도 받지 못하는
-     경우가 있어, 뒤에서 항상 폴링이 놓친 메시지를 당겨 온다. */
-  var POLL_MS = 3000;
-  var polling = false;        // 폴링 요청 진행 중
-  var lastPollAt = 0;         // visibility/pageshow/focus 가 겹칠 때 중복 요청 방지
-  var lastConnectAt = 0;      // 재연결 폭주 방지
-  var syncCursor = 0;         // 마지막으로 받은 메시지 시각(초)
+     경우가 있어, 뒤에서 폴링이 놓친 메시지를 당겨 온다.
+     ntfy.sh 무료 서버는 IP당 버스트 60건·초당 0.2건(분당 12건)만 허용해서, 3초 폴링을 계속
+     돌리면 8분쯤 뒤 요청이 거절된다. 그래서 SSE가 살아 있을 땐 8초 안전망, SSE가 죽었을
+     때만 3초로 당긴다. */
+  var POLL_LIVE_MS = 8000;      // SSE 정상 — 안전망
+  var POLL_DEAD_MS = 3000;      // SSE 없음/죽음 — 3초 안에 받는다
+  var polling = false;          // 폴링 요청 진행 중
+  var lastPollAt = 0;           // visibility/pageshow/focus 가 겹칠 때 중복 요청 방지
+  var lastConnectAt = 0;        // 재연결 폭주 방지
+  var syncCursor = 0;           // 마지막으로 받은 메시지 시각(초)
 
   function sinceParam(){
     if(!syncCursor) return '24h';                                  // 첫 동기화는 24시간 전부터
@@ -956,11 +960,12 @@
   renderLink();
   connect();
 
-  /* 백업 폴링: 화면이 보이는 동안 3초마다 */
+  /* 백업 폴링: 화면이 보이는 동안 SSE 상태에 맞는 간격으로 */
   setInterval(function(){
     if(document.hidden) return;
-    pollNow();
-  }, POLL_MS);
+    var gap = (es && es.readyState === 1) ? POLL_LIVE_MS : POLL_DEAD_MS;
+    if(Date.now() - lastPollAt >= gap) pollNow();
+  }, 1000);
 
   /* SSE 워치독: 열려 있지 않으면(0 좀비 포함) 다시 붙인다 */
   setInterval(function(){
