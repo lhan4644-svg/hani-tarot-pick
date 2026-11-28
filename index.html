@@ -786,15 +786,15 @@
     blobs = [];
     motes = [];
     var small = W < 480;
-    var nb = small ? 3 : 5;
+    var nb = small ? 4 : 6;
     for(var i = 0; i < nb; i++){
       var big = i < 2;
       blobs.push({
         x: Math.random(),
         y: 0.05 + Math.random()*0.9,
         r: (big ? 0.42 : 0.26) * Math.min(W, H*0.9) * (0.8 + Math.random()*0.5),
-        sy: big ? 0.62 : 0.5,
-        a: big ? 0.22 : 0.13,
+        sy: big ? 0.55 : 0.42,
+        a: big ? 0.32 : 0.17,
         sp: 0.006 + Math.random()*0.008,
         sp1: 0.05 + Math.random()*0.08,
         amp: 0.03 + Math.random()*0.05,
