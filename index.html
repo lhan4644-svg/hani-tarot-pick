@@ -518,8 +518,7 @@
       s.style.width = cardW + 'px';
       s.style.height = cardH + 'px';
       var t = n > 1 ? (i - (n - 1) / 2) / ((n - 1) / 2) : 0;
-      s.style.transform = 'translate3d(' + (pad + i * step).toFixed(1) + 'px,' + (drop * t * t).toFixed(1) + 'px,0)
-        rotate(' + (5.2 * t).toFixed(2) + 'deg)';
+      s.style.transform = 'translate3d(' + (pad + i * step).toFixed(1) + 'px,' + (drop * t * t).toFixed(1) + 'px,0) rotate(' + (5.2 * t).toFixed(2) + 'deg)';
       s.style.zIndex = String(i + 1);
       var back = document.createElement('div');
       back.className = 'cardback';
