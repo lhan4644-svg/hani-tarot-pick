@@ -66,7 +66,7 @@
   input[type=text]:focus,textarea:focus{border-color:rgba(233,226,211,.42)}
   input::placeholder,textarea::placeholder{color:rgba(233,226,211,.24)}
 
-  .chips{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .chip{
     flex:1;appearance:none;background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--ivory-dim);
     border-radius:12px;padding:11px 0;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -161,7 +161,6 @@
     width:36px;height:52px;border-radius:4px;background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;
     box-shadow:0 2px 8px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.35);animation:pop .3s ease both;
   }
-  .tray .mini.more{box-shadow:0 2px 8px rgba(0,0,0,.7), 0 0 0 1px rgba(138,63,63,.9)}
   .tray .empty{font-size:11.5px;color:rgba(233,226,211,.22);letter-spacing:.06em}
   @keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.85)}to{opacity:1;transform:none}}
 
@@ -187,11 +186,8 @@
     background:rgba(9,10,12,.8);border:1px solid rgba(233,226,211,.34);color:var(--ivory);
     font-family:var(--serif);font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;
   }
-  .badge.plus{background:rgba(138,63,63,.9);border-color:rgba(233,226,211,.32)}
   .rcard .nm{font-family:var(--serif);font-size:12.5px;color:var(--ivory);margin-top:8px;letter-spacing:.02em}
   .note{text-align:center;font-size:11.5px;line-height:1.6;color:rgba(233,226,211,.3);letter-spacing:.03em;margin:10px 2px 0}
-  #extra-row{margin-top:22px}
-  #extra-row .btn{font-size:14px}
   .foot{margin-top:30px;text-align:center;font-size:10.5px;letter-spacing:.14em;color:rgba(233,226,211,.2)}
   .toast{
     position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);background:rgba(233,226,211,.94);color:#15161a;
@@ -231,7 +227,6 @@
       <div class="chips" id="chips">
         <button class="chip on" data-n="3"><b>3장</b><span>3카드</span></button>
         <button class="chip" data-n="6"><b>6장</b><span>미니 켈틱</span></button>
-        <button class="chip" data-n="8"><b>8장</b><span>켈틱+추가 2장</span></button>
         <button class="chip" data-n="10"><b>10장</b><span>켈틱 크로스</span></button>
       </div>
     </div>
@@ -270,16 +265,6 @@
     <h2 class="reveal-title" id="base-title">내가 뽑은 카드</h2>
     <div class="revealed" id="revealed"></div>
 
-    <div id="extra-block" hidden>
-      <h2 class="reveal-title sub">추가카드</h2>
-      <div class="revealed" id="extra-revealed"></div>
-    </div>
-
-    <div class="btn-row" id="extra-row" hidden>
-      <button class="btn accent" id="btn-extra">+ 추가카드 뽑기 (최대 2장)</button>
-    </div>
-    <p class="note" id="extra-note" hidden></p>
-
     <div class="btn-row"><button class="btn ghost" id="btn-copy">결과 텍스트 복사</button></div>
     <button class="btn primary" id="btn-retry" style="margin-top:10px" hidden>다시 전달하기</button>
   </section>
@@ -294,14 +279,15 @@
   function qs(k){ return params.get(k); }
 
   /* ---------- 배열법 ---------- */
-  /* total: 3(3카드) · 6(미니 켈틱) · 8(미니 켈틱 + 추가 2장) · 10(켈틱 크로스) */
+  /* total: 3(3카드) · 6(미니 켈틱) · 10(켈틱 크로스)
+     예전 8장(미니 켈틱 + 추가 2장) 링크는 6장(미니 켈틱)으로 연다 */
   var BY_KEY = {
     three:3, '3':3,
     celtic:6, mini:6, '6':6,
-    celtic8:8, '8':8, celtic_plus:8, celticplus:8,
+    celtic8:6, '8':6, celtic_plus:6, celticplus:6,
     celtic10:10, '10':10, celtic_cross:10, celticcross:10, cross:10
   };
-  var BY_N = {3:3, 6:6, 8:8, 10:10};
+  var BY_N = {3:3, 6:6, 8:6, 10:10};
 
   function resolveTotal(){
     var sp = (qs('spread') || '').trim().toLowerCase();
@@ -311,10 +297,9 @@
   }
 
   function spreadKey(){
-    return state.total === 3 ? 'three'
+    return state.total === 10 ? 'celtic10'
          : state.total === 6 ? 'celtic'
-         : state.total === 10 ? 'celtic10'
-         : 'celtic8';
+         : 'three';
   }
 
   var state = {
@@ -322,16 +307,12 @@
     question: (qs('q') || '').trim().slice(0,200),
     topic: (qs('t') || '').trim(),
     total: resolveTotal(),
-    baseCount: 3,        // 기본으로 뽑는 장수
-    upfrontExtra: 0,     // 처음부터 함께 뽑는 추가카드 장수
-    extraMax: 0,         // 나중에 더 뽑을 수 있는 추가카드 최대 장수
+    baseCount: 3,        // 뽑는 장수
     sid: '',
-    phase: 'base',
     deck: [],
     order: [],
     picked: [],          // 지금 뽑기 화면에서 뽑은 카드
-    base: [],            // 확정된 기본 카드
-    extras: [],          // 확정된 추가카드
+    base: [],            // 확정된 카드
     limit: 3,
     minPick: 3,
     last: null,
@@ -392,24 +373,20 @@
 
   /* ---------- 세션 ---------- */
   function configure(){
-    var t = state.total;
-    if(t >= 10){ state.baseCount = 10; state.upfrontExtra = 0; state.extraMax = 2; }
-    else if(t >= 8){ state.baseCount = 6; state.upfrontExtra = 2; state.extraMax = 0; }
-    else { state.baseCount = t; state.upfrontExtra = 0; state.extraMax = 2; }
+    state.baseCount = state.total >= 10 ? 10 : state.total >= 6 ? 6 : 3;
   }
 
   function startSession(){
     configure();
     state.sid = randId();
-    state.base = []; state.extras = []; state.last = null;
+    state.base = []; state.last = null;
     beginBase();
   }
 
   function beginBase(){
-    state.phase = 'base';
     state.picked = [];
     state.takenIdx = [];
-    state.limit = state.baseCount + state.upfrontExtra;
+    state.limit = state.baseCount;
     state.minPick = state.limit;
     state.deck = CARDS.slice();
     el('greet').textContent = (state.name ? state.name + '님, ' : '') + '카드를 골라주세요';
@@ -421,31 +398,6 @@
     if(state.question){ el('q-line').hidden = false; el('q-line').textContent = '\u201C' + state.question + '\u201D'; }
     else { el('q-line').hidden = true; }
     el('hint').textContent = baseHint();
-    renderTray();
-    shuffleOrder();
-    show('draw');
-    buildSpread();
-  }
-
-  function beginExtra(){
-    var remain = state.extraMax - state.extras.length;
-    if(remain <= 0) return;
-    state.phase = 'extra';
-    state.picked = [];
-    state.takenIdx = [];
-    state.limit = remain;
-    state.minPick = 1;
-    var used = {};
-    state.base.concat(state.extras).forEach(function(c){ used[c.id] = 1; });
-    state.deck = CARDS.filter(function(c){ return !used[c.id]; });
-    el('greet').textContent = '추가카드를 골라주세요';
-    el('c-total').textContent = String(remain);
-    el('c-now').textContent = '0';
-    el('q-line').hidden = true;
-    el('btn-shuffle').textContent = '돌아가기';
-    el('btn-send').textContent = '추가카드 전달하기';
-    el('btn-send').disabled = true;
-    el('hint').textContent = '\u2194 밀어서 카드를 고르세요';
     renderTray();
     shuffleOrder();
     show('draw');
@@ -471,7 +423,7 @@
     state.takenIdx = [];
     el('c-now').textContent = '0';
     el('btn-send').disabled = true;
-    el('hint').textContent = state.phase === 'base' ? baseHint() : el('hint').textContent;
+    el('hint').textContent = baseHint();
     renderTray();
     shuffleOrder();
     buildSpread();
@@ -613,8 +565,7 @@
     renderTray();
     var enough = state.picked.length >= state.minPick;
     el('btn-send').disabled = !enough;
-    if(state.phase === 'base') el('hint').textContent = baseHint();
-    else el('hint').textContent = enough ? '추가카드 전달하기를 눌러주세요' : '한 장 더 고르세요';
+    el('hint').textContent = enough ? '카드 전달하기를 눌러주세요' : '한 장 더 고르세요';
     if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
   }
 
@@ -646,40 +597,34 @@
     tray.innerHTML = '';
     state.picked.forEach(function(_, i){
       var d = document.createElement('div');
-      d.className = 'mini' + (state.phase === 'extra' || i >= state.baseCount ? ' more' : '');
+      d.className = 'mini';
       tray.appendChild(d);
     });
   }
 
   el('btn-shuffle').addEventListener('click', function(){
-    if(state.phase === 'extra'){ renderResult(); show('result'); return; }
     if(state.picked.length && !confirm('뽑은 카드를 취소하고 다시 섞을까요?')) return;
     shuffleDeck();
     el('hint').textContent = '카드를 다시 섞었어요';
   });
 
   /* ---------- 전달 ---------- */
-  el('btn-send').addEventListener('click', function(){
-    if(state.phase === 'base') sendBase(); else sendExtra();
-  });
+  el('btn-send').addEventListener('click', sendBase);
   el('btn-retry').addEventListener('click', function(){
     if(!state.last) return;
     transmit(state.last.data);
   });
 
-  function entryOf(card, pos, extra){
-    return { id:card.id, name:card.name, name_en:card.name_en, pos:pos, extra:!!extra };
+  function entryOf(card, pos){
+    return { id:card.id, name:card.name, name_en:card.name_en, pos:pos, extra:false };
   }
   function stamp(){
     return { ts:new Date().toISOString(), tz:(Intl.DateTimeFormat().resolvedOptions().timeZone || '') };
   }
 
   function sendBase(){
-    var baseN = state.baseCount;
-    state.base = state.picked.slice(0, baseN);
-    state.extras = state.picked.slice(baseN);
-    var cards = state.base.map(function(c,i){ return entryOf(c, i+1, false); })
-      .concat(state.extras.map(function(c,i){ return entryOf(c, baseN + i + 1, true); }));
+    state.base = state.picked.slice();
+    var cards = state.base.map(function(c,i){ return entryOf(c, i+1); });
     var s = stamp();
     var data = {
       app:'hanitarot-pick', v:2, kind:'base', spread: spreadKey(), sid: state.sid,
@@ -687,21 +632,6 @@
       count: cards.length, cards: cards, ts: s.ts, tz: s.tz
     };
     state.last = { kind:'base', data:data };
-    transmit(data);
-  }
-
-  function sendExtra(){
-    var already = state.extras.length;
-    var picked = state.picked.slice();
-    var cards = picked.map(function(c,i){ return entryOf(c, state.baseCount + already + i + 1, true); });
-    var s = stamp();
-    var data = {
-      app:'hanitarot-pick', v:2, kind:'extra', spread: spreadKey(), sid: state.sid,
-      name: state.name || '', question: state.question || '',
-      count: cards.length, cards: cards, ts: s.ts, tz: s.tz
-    };
-    state.extras = state.extras.concat(picked);
-    state.last = { kind:'extra', data:data };
     transmit(data);
   }
 
@@ -736,18 +666,16 @@
   }
 
   function setDone(ok){
-    var extraRound = state.last && state.last.kind === 'extra';
     if(ok === true){
       el('done-title').textContent = '전달 완료';
-      el('done-sub').textContent = extraRound ? '추가카드가 전달되었습니다' : '카드가 상담사에게 전달되었습니다';
+      el('done-sub').textContent = '카드가 상담사에게 전달되었습니다';
       el('warn').hidden = true; el('btn-retry').hidden = true;
     }else if(ok === false){
       el('done-title').textContent = '전달이 지연되고 있어요';
-      el('done-sub').textContent = extraRound ? '추가카드는 아래에 그대로 있어요' : '카드는 아래에 그대로 있어요';
+      el('done-sub').textContent = '카드는 아래에 그대로 있어요';
       el('warn').hidden = false;
       el('warn').textContent = '아직 도착하지 않았어요. 잠시 후 다시 전달해 주세요.';
       el('btn-retry').hidden = false; el('btn-retry').disabled = false;
-      el('extra-row').hidden = true; el('extra-note').hidden = true;
     }else{
       el('done-title').textContent = '카드 준비 완료';
       el('done-sub').textContent = '이 화면을 상담사에게 보여주세요';
@@ -761,16 +689,15 @@
     return found ? found.img : '';
   }
 
-  function colsFor(n, isExtra){
-    if(isExtra) return n >= 3 ? 3 : Math.max(1, n);
+  function colsFor(n){
     if(n >= 9) return 5;
     if(n >= 7) return 4;
     return Math.max(1, Math.min(3, n));
   }
 
-  function renderGroup(box, cards, isExtra){
+  function renderGroup(box, cards){
     box.innerHTML = '';
-    var cols = colsFor(cards.length, isExtra);
+    var cols = colsFor(cards.length);
     box.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
     box.classList.toggle('dense', cols >= 4);
     cards.forEach(function(c, i){
@@ -782,8 +709,8 @@
       var img = document.createElement('img');
       img.src = imgFor(c.id); img.alt = c.name || ''; img.loading = 'lazy';
       var b = document.createElement('span');
-      b.className = 'badge' + (isExtra ? ' plus' : '');
-      b.textContent = isExtra ? '+' + (i+1) : String(i+1);
+      b.className = 'badge';
+      b.textContent = String(i+1);
       shot.appendChild(img); shot.appendChild(b);
       var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = c.name || '';
       d.appendChild(shot); d.appendChild(nm);
@@ -792,45 +719,14 @@
   }
 
   function renderResult(){
-    renderGroup(el('revealed'), state.base, false);
-    if(state.extras.length){
-      el('extra-block').hidden = false;
-      renderGroup(el('extra-revealed'), state.extras, true);
-    }else{
-      el('extra-block').hidden = true;
-    }
-    updateExtraUI();
+    renderGroup(el('revealed'), state.base);
   }
-
-  function updateExtraUI(){
-    var max = state.extraMax, have = state.extras.length;
-    if(!max){ el('extra-row').hidden = true; el('extra-note').hidden = true; return; }
-    if(have >= max){
-      el('extra-row').hidden = true;
-      el('extra-note').hidden = false;
-      el('extra-note').textContent = '추가카드 ' + max + '장 모두 뽑았어요';
-      return;
-    }
-    el('extra-row').hidden = false;
-    el('btn-extra').textContent = have ? '+ 1장 더 뽑기' : '+ 추가카드 뽑기';
-    el('extra-note').hidden = false;
-    el('extra-note').textContent = have ? '한 장 더 뽑을 수 있어요' : '1~2장 더 뽑을 수 있어요';
-  }
-
-  el('btn-extra').addEventListener('click', function(){
-    if(!CARDS.length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
-    beginExtra();
-  });
 
   el('btn-copy').addEventListener('click', function(){
     var lines = ['HANITAROT 카드 뽑기'];
     if(state.name) lines.push('이름: ' + state.name);
     if(state.question) lines.push('질문: ' + state.question);
     state.base.forEach(function(c, i){ lines.push((i+1) + '. ' + c.name); });
-    if(state.extras.length){
-      lines.push('[추가카드]');
-      state.extras.forEach(function(c, i){ lines.push('추가' + (i+1) + '. ' + c.name); });
-    }
     var text = lines.join('\n');
     var done = function(){ toast('결과를 복사했어요'); };
     if(navigator.clipboard && navigator.clipboard.writeText){

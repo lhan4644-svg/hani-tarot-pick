@@ -214,7 +214,6 @@
     <select id="lk-n">
       <option value="3" selected>3카드 (3장)</option>
       <option value="6">미니 켈틱 (6장)</option>
-      <option value="8">미니 켈틱 + 추가 2장 (8장)</option>
       <option value="10">켈틱 크로스 (10장)</option>
     </select>
     <div class="btnrow">
@@ -352,7 +351,7 @@
   function buildLink(){
     var p = new URLSearchParams();
     var n = el('lk-n').value;
-    var sk = n === '3' ? 'three' : n === '6' ? 'celtic' : n === '8' ? 'celtic8' : 'celtic10';
+    var sk = n === '3' ? 'three' : n === '6' ? 'celtic' : 'celtic10';
     p.set('t', topic);
     p.set('spread', sk);
     p.set('n', n);
