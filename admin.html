@@ -282,7 +282,7 @@
 <script>
 (function(){
   "use strict";
-  var LS_TOPIC = 'ht_topic', LS_HISTORY = 'ht_history', LS_SOUND = 'ht_sound';
+  var LS_TOPIC = 'ht_topic', LS_HISTORY = 'ht_history', LS_SOUND = 'ht_sound', LS_SEEN = 'ht_seen';
   var el = function(id){ return document.getElementById(id); };
   var PATH = location.pathname.replace(/admin\.html?$/,'');
   var BASE = location.origin + PATH;
@@ -293,6 +293,7 @@
   var cardMap = {};
   var CARD_LIST = [];
   var seen = {};
+  var seenIds = [];          // 최근에 받은 메시지 id — 새로고침 뒤 재수신(중복) 방지용으로 저장해 둔다
 
   function toast(m){
     var t = el('toast'); t.textContent = m; t.classList.add('on');
@@ -398,7 +399,20 @@
     try{ history = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]'); }catch(e){ history = []; }
     if(!Array.isArray(history)) history = [];
     history.forEach(function(h){ if(h.id) seen[h.id] = true; });
+    try{
+      var a = JSON.parse(localStorage.getItem(LS_SEEN) || '[]');
+      if(Array.isArray(a)) seenIds = a.filter(function(x){ return typeof x === 'string'; }).slice(-300);
+    }catch(e){ seenIds = []; }
+    seenIds.forEach(function(id){ seen[id] = true; });   // 추가카드 메시지는 기록에 id 가 없어도 다시 더하지 않는다
     renderFeed();
+  }
+  function rememberSeen(id){
+    seen[id] = true;
+    if(seenIds.indexOf(id) < 0){
+      seenIds.push(id);
+      if(seenIds.length > 300) seenIds = seenIds.slice(-300);
+      try{ localStorage.setItem(LS_SEEN, JSON.stringify(seenIds)); }catch(e){}
+    }
   }
   function saveHistory(){
     try{ localStorage.setItem(LS_HISTORY, JSON.stringify(history.slice(0,80))); }catch(e){}
@@ -516,7 +530,8 @@
 
   el('btn-clear').addEventListener('click', function(){
     if(!confirm('받은 카드 기록을 모두 지울까요? (되돌릴 수 없습니다)')) return;
-    history = []; seen = {}; saveHistory(); renderFeed(); toast('기록을 지웠어요');
+    /* 본 메시지 id(seen)는 남겨 둔다 — 지운 기록이 서버 캐시에서 다시 들어오지 않도록 */
+    history = []; saveHistory(); renderFeed(); toast('기록을 지웠어요');
   });
 
   el('btn-test').addEventListener('click', function(){
@@ -590,9 +605,9 @@
     try{ data = JSON.parse(raw); }catch(e){ return false; }
     if(!data || data.app !== 'hanitarot-pick') return false;
     for(var i = 0; i < history.length; i++){                       // 기록에 같은 id 가 있으면 중복 추가 금지
-      if(history[i] && history[i].id === id){ seen[id] = true; return false; }
+      if(history[i] && history[i].id === id){ rememberSeen(id); return false; }
     }
-    seen[id] = true;
+    rememberSeen(id);
     onCard(Object.assign({}, data, { id:id, ts:data.ts || new Date(t * 1000).toISOString() }));
     return true;
   }
