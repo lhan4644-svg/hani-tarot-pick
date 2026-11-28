@@ -808,13 +808,13 @@
     if(have >= max){
       el('extra-row').hidden = true;
       el('extra-note').hidden = false;
-      el('extra-note').textContent = '추가카드를 ' + max + '장 모두 뽑았습니다.';
+      el('extra-note').textContent = '추가카드 ' + max + '장 모두 뽑았어요';
       return;
     }
     el('extra-row').hidden = false;
-    el('btn-extra').textContent = have ? '+ 추가카드 1장 더 뽑기' : '+ 추가카드 뽑기 (최대 2장)';
+    el('btn-extra').textContent = have ? '+ 1장 더 뽑기' : '+ 추가카드 뽑기';
     el('extra-note').hidden = false;
-    el('extra-note').textContent = have ? '한 장 더 뽑을 수 있어요' : '남은 카드에서 1~2장을 더 뽑을 수 있어요';
+    el('extra-note').textContent = have ? '한 장 더 뽑을 수 있어요' : '1~2장 더 뽑을 수 있어요';
   }
 
   el('btn-extra').addEventListener('click', function(){
