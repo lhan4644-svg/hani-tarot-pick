@@ -445,7 +445,7 @@
     el('btn-shuffle').textContent = '돌아가기';
     el('btn-send').textContent = '추가카드 전달하기';
     el('btn-send').disabled = true;
-    el('hint').innerHTML = '<span class="arw">&#8596;</span> 남은 카드에서 ' + (remain === 1 ? '1장' : '1~2장') + '을 고르세요';
+    el('hint').textContent = '\u2194 밀어서 카드를 고르세요';
     renderTray();
     shuffleOrder();
     show('draw');
@@ -454,6 +454,7 @@
 
   function baseHint(){
     if(state.picked.length >= state.limit) return '카드 전달하기를 눌러주세요';
+    if(!state.picked.length) return '\u2194 밀어서 카드를 고르세요';
     return (state.limit - state.picked.length) + '장 더 고르세요';
   }
 
