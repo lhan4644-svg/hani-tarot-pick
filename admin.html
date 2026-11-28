@@ -95,6 +95,93 @@
   .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:rgba(233,226,211,.94);color:#15161a;font-size:12.5px;padding:11px 18px;border-radius:999px;opacity:0;transition:.28s;pointer-events:none;z-index:60}
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .warnbox{margin-top:12px;font-size:11.5px;color:#d3b0a8;line-height:1.6;background:rgba(138,63,63,.09);border:1px solid rgba(138,63,63,.25);border-radius:10px;padding:10px 12px}
+
+  /* 내가 추가카드 뽑기 */
+  .entry-act{display:flex;gap:8px;margin-top:12px}
+  .entry-act button{
+    flex:0 0 auto;font-size:11.5px;letter-spacing:.04em;padding:9px 13px;border-radius:999px;
+    border-color:rgba(138,63,63,.55);background:rgba(138,63,63,.14);color:#e6c7c7;
+  }
+  .entry-act button:active{background:rgba(138,63,63,.26)}
+  .entry-act .done-note{flex:1;align-self:center;font-size:10.5px;color:var(--ivory-faint);letter-spacing:.03em;text-align:right;border:0;background:none;padding:0}
+
+  .modal{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center}
+  .modal[hidden]{display:none}
+  .modal .bg{position:absolute;inset:0;background:rgba(4,5,6,.74);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .sheet{
+    position:relative;width:100%;max-width:660px;max-height:93vh;overflow-y:auto;overscroll-behavior:contain;
+    background:linear-gradient(180deg,#191a20,#101115);border:1px solid var(--line);border-bottom:0;
+    border-radius:20px 20px 0 0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));
+    animation:up .32s cubic-bezier(.2,.8,.3,1) both;box-shadow:0 -20px 60px -20px rgba(0,0,0,.9);
+  }
+  @media(min-width:660px){ .modal{align-items:center} .sheet{border-radius:20px;border-bottom:1px solid var(--line)} }
+  @keyframes up{from{transform:translateY(26px);opacity:10%}to{transform:none;opacity:1}}
+  .sheet-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:2px 18px 0}
+  .sheet-who{font-family:var(--serif);font-size:16px;letter-spacing:.02em}
+  .sheet-who .tag{margin-left:7px}
+  .sheet-sub{font-size:11px;color:var(--ivory-faint);letter-spacing:.03em;margin-top:5px;line-height:1.55}
+  .x{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ivory-dim);font-size:14px;line-height:1;padding:0}
+
+  .spread-outer{position:relative;margin:6px 0 0}
+  .spread-wrap{
+    position:relative;padding:34px 0 16px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:none;cursor:grab;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);
+            mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);
+  }
+  .spread-wrap::-webkit-scrollbar{display:none;width:0;height:0}
+  .spread-wrap.dragging{cursor:grabbing}
+  .spread{position:relative;height:1px}
+  .slot{position:absolute;left:0;top:0;will-change:transform;cursor:pointer;transition:opacity .3s}
+  .cardback{
+    width:100%;height:100%;border-radius:6.5%/4.4%;
+    background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;
+    box-shadow:0 1px 2px rgba(0,0,0,.6),0 12px 26px -14px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.4);
+    transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s;
+  }
+  .slot:hover{z-index:900 !important}
+  .slot:hover .cardback{transform:translateY(-13px) scale(1.02);box-shadow:0 2px 4px rgba(0,0,0,.5),0 22px 34px -16px #000,0 0 0 1px rgba(233,226,211,.22)}
+  .slot.sel .cardback{transform:translateY(-16px) scale(1.02);box-shadow:0 0 0 2px rgba(233,226,211,.92),0 20px 34px -14px #000}
+  .chk{
+    position:absolute;top:-9px;right:-7px;width:22px;height:22px;border-radius:50%;display:none;
+    align-items:center;justify-content:center;background:#8a3f3f;color:#f4ece0;font-size:11px;
+    border:1px solid rgba(233,226,211,.5);box-shadow:0 4px 10px -4px #000;
+  }
+  .slot.sel .chk{display:flex}
+
+  .edge{
+    position:absolute;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;z-index:6;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    border:1px solid rgba(233,226,211,.2);background:rgba(11,12,14,.62);color:rgba(233,226,211,.78);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;
+    opacity:0;transform:scale(.9);pointer-events:none;transition:opacity .25s,transform .25s;
+  }
+  .edge.show{opacity:1;transform:none;pointer-events:auto}
+  .edge svg{width:18px;height:18px}
+  .edge-l{left:8px} .edge-r{right:8px}
+
+  .spread-ind{display:flex;align-items:center;gap:11px;margin:3px 22px 0}
+  .ind-num{font-family:var(--serif);font-size:10.5px;letter-spacing:.1em;color:rgba(233,226,211,.4);white-space:nowrap;min-width:44px}
+  .spread-bar{position:relative;height:2px;flex:1;border-radius:2px;background:rgba(233,226,211,.09);cursor:pointer}
+  .spread-bar::after{content:"";position:absolute;left:0;right:0;top:-11px;bottom:-11px}
+  .spread-bar i{position:absolute;top:-1px;bottom:-1px;left:0;width:30%;border-radius:2px;background:rgba(233,226,211,.45)}
+  .swipe-hint{display:flex;align-items:center;justify-content:center;gap:7px;font-size:11px;letter-spacing:.04em;color:rgba(233,226,211,.42);margin:12px 0 0;transition:opacity .5s}
+  .swipe-hint .arw{color:rgba(180,110,110,.95);font-size:12px}
+  .swipe-hint.dim{opacity:.3}
+
+  .pm-tray{display:flex;align-items:center;justify-content:center;gap:10px;min-height:74px;padding:8px 16px 0;flex-wrap:wrap}
+  .pm-tray .empty{font-size:11.5px;color:rgba(233,226,211,.24);letter-spacing:.04em;padding:0}
+  .pm-chip{position:relative;width:44px;text-align:center;animation:pop .28s ease both}
+  .pm-chip img{width:100%;border-radius:4px;display:block;box-shadow:0 6px 14px -8px #000,0 0 0 1px rgba(233,226,211,.14)}
+  .pm-chip .n{font-family:var(--serif);font-size:9.5px;color:var(--ivory-dim);margin-top:4px;line-height:1.2}
+  .pm-chip .rm{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#2a2226;border:1px solid rgba(233,226,211,.3);color:#e6c7c7;font-size:10px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+  @keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.85)}to{opacity:1;transform:none}}
+
+  .pm-actions{display:flex;gap:9px;padding:14px 18px 4px}
+  .pm-actions button{flex:1;padding:13px 10px;font-size:12.5px;border-radius:12px}
+  .pm-actions button.solid[disabled]{background:rgba(233,226,211,.1);border-color:rgba(233,226,211,.12);color:rgba(233,226,211,.3);cursor:default}
+  .pm-actions button.quick{flex:0 0 40%;border-color:rgba(138,63,63,.55);background:rgba(138,63,63,.14);color:#e6c7c7}
 </style>
 </head>
 <body>
@@ -116,12 +203,12 @@
     <input type="text" id="lk-q" placeholder="질문을 미리 넣어둘 수 있어요" maxlength="200" autocomplete="off">
     <label>배열법</label>
     <select id="lk-n">
-      <option value="1">1장 (원카드)</option>
       <option value="3" selected>3카드 (3장)</option>
       <option value="6">미니 켈틱 (6장)</option>
       <option value="8">미니 켈틱 + 추가 2장 (8장)</option>
+      <option value="10">켈틱 크로스 (10장)</option>
     </select>
-    <p class="hintline">3카드 · 미니 켈틱은 뽑은 뒤 남은 카드에서 추가카드를 2장까지 더 뽑을 수 있습니다. 8장은 처음부터 6+2로 함께 뽑습니다.</p>
+    <p class="hintline">3카드 · 미니 켈틱 · 켈틱 크로스는 뽑은 뒤 남은 카드에서 추가카드를 2장까지 더 뽑을 수 있습니다. 8장은 처음부터 6+2로 함께 뽑습니다.</p>
     <div class="btnrow">
       <button class="solid" id="btn-mklink">링크 복사</button>
       <button id="btn-preview">미리보기 열기</button>
@@ -155,6 +242,33 @@
   </div>
   <div id="feed"><div class="empty">아직 받은 카드가 없습니다.<br>내담자가 [카드 전달하기]를 누르면 여기에 바로 나타납니다.</div></div>
 </div>
+<div class="modal" id="pickModal" hidden>
+  <div class="bg" id="pmBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pmWho">
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-who" id="pmWho">추가카드 뽑기</div>
+        <div class="sheet-sub" id="pmSub">남은 덱에서 1~2장을 골라주세요</div>
+      </div>
+      <button class="x" id="pmClose" type="button" aria-label="닫기">&#10005;</button>
+    </div>
+    <div class="spread-outer">
+      <div class="spread-wrap" id="pmWrap"><div class="spread" id="pmSpread"></div></div>
+      <button class="edge edge-l" id="pmEdgeL" type="button" aria-label="왼쪽 카드 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="edge edge-r" id="pmEdgeR" type="button" aria-label="오른쪽 카드 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="spread-ind">
+      <span class="ind-num" id="pmIndNum">1 / 1</span>
+      <div class="spread-bar" id="pmBarBox"><i id="pmBar"></i></div>
+    </div>
+    <p class="swipe-hint" id="pmHint"><span class="arw">&#8596;</span> 좌우로 밀어서 고르세요 · 한 번 더 누르면 취소</p>
+    <div class="pm-tray" id="pmTray"><span class="empty">고른 카드가 여기에 모입니다</span></div>
+    <div class="pm-actions">
+      <button class="quick" id="pmQuick" type="button">1장 바로 뽑기</button>
+      <button class="solid" id="pmSave" type="button" disabled>선택한 카드 넣기</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -169,6 +283,7 @@
   var history = [];
   var es = null;
   var cardMap = {};
+  var CARD_LIST = [];
   var seen = {};
 
   function toast(m){
@@ -186,7 +301,8 @@
 
   /* ---------- 카드 목록 ---------- */
   fetch('cards.json', {cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(d){
-    (d.cards||[]).forEach(function(c){ cardMap[c.id] = c; });
+    CARD_LIST = (d.cards||[]).filter(function(c){ return c.available && c.img; });
+    CARD_LIST.forEach(function(c){ cardMap[c.id] = c; });
   }).catch(function(){});
 
   /* ---------- 토픽 ---------- */
@@ -227,7 +343,7 @@
   function buildLink(){
     var p = new URLSearchParams();
     var n = el('lk-n').value;
-    var sk = n === '1' ? 'single' : n === '3' ? 'three' : n === '6' ? 'celtic' : 'celtic8';
+    var sk = n === '3' ? 'three' : n === '6' ? 'celtic' : n === '8' ? 'celtic8' : 'celtic10';
     p.set('t', topic);
     p.set('spread', sk);
     p.set('n', n);
@@ -322,6 +438,25 @@
         extra.forEach(function(c, k){ box.appendChild(cardNode(c, '+' + (k+1), true)); });
       }
       d.appendChild(box);
+
+      var extraN = extra.length;
+      var remainExtra = 2 - extraN;
+      if(base.length && remainExtra > 0){
+        var act = document.createElement('div'); act.className = 'entry-act';
+        var ab = document.createElement('button');
+        ab.type = 'button';
+        ab.textContent = '+ 내가 추가카드 뽑기 (남은 ' + remainExtra + '장)';
+        ab.addEventListener('click', function(){ openPickModal(i); });
+        act.appendChild(ab);
+        if(h._manual){
+          var note = document.createElement('span');
+          note.className = 'done-note';
+          note.textContent = '직접 뽑아 넣음';
+          act.appendChild(note);
+        }
+        d.appendChild(act);
+      }
+
       feed.appendChild(d);
     });
   }
@@ -348,7 +483,7 @@
     if(!ids.length){ toast('카드 목록을 아직 불러오지 못했어요'); return; }
     var c = cardMap[ids[Math.floor(Math.random()*ids.length)]];
     var data = {
-      app:'hanitarot-pick', v:2, kind:'base', spread:'one', sid:'test' + Date.now().toString(36),
+      app:'hanitarot-pick', v:2, kind:'base', spread:'three', sid:'test' + Date.now().toString(36),
       name:'테스트', question:'수신 확인용 테스트입니다', count:1,
       cards:[{ id:c.id, name:c.name, name_en:c.name_en, pos:1, extra:false }],
       ts:new Date().toISOString(), tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'')
@@ -443,6 +578,242 @@
     if(soundOn) chime();
     document.title = '● ' + (entry.name || '새 카드') + ' · HANITARoT';
   }
+
+  /* ---------- 내가 추가카드 뽑기 (상담사 직접 뽑기) ---------- */
+  var PM = { rec:null, order:[], cards:[], picked:[], limit:2, view:0, cardW:0, cardH:0, step:0, pad:0, drop:0, trackW:0 };
+  var pmSpread = el('pmSpread'), pmWrap = el('pmWrap');
+
+  function openPickModal(idx){
+    var h = history[idx];
+    if(!h) return;
+    if(!CARD_LIST.length){ toast('카드 목록을 아직 불러오지 못했어요'); return; }
+    var used = {};
+    (h.cards || []).forEach(function(c){ used[c.id] = 1; });
+    var pool = CARD_LIST.filter(function(c){ return !used[c.id]; });
+    if(!pool.length){ toast('남은 카드가 없어요'); return; }
+
+    var extraN = (h.cards || []).filter(function(c){ return c.extra; }).length;
+    PM.rec = h;
+    PM.cards = pool;
+    PM.limit = Math.max(1, Math.min(2, 2 - extraN));
+    PM.picked = [];
+    PM.order = pool.map(function(_, i){ return i; });
+    for(var i = PM.order.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), t = PM.order[i];
+      PM.order[i] = PM.order[j]; PM.order[j] = t;
+    }
+
+    var who = el('pmWho');
+    who.textContent = h.name ? h.name : '이름 없음';
+    var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = '직접 뽑기';
+    who.appendChild(tg);
+    el('pmSub').textContent = '이미 뽑은 ' + (h.cards || []).length + '장을 뺀 ' + pool.length + '장 중에서 ' +
+      PM.limit + '장까지 고를 수 있어요. 고른 카드는 이 내담자 기록의 추가카드로 바로 저장됩니다.';
+    el('pmHint').classList.remove('dim');
+    el('pickModal').hidden = false;
+    document.body.style.overflow = 'hidden';
+    buildPmSpread();
+    renderPmTray();
+  }
+
+  function closePickModal(){
+    el('pickModal').hidden = true;
+    document.body.style.overflow = '';
+    PM.rec = null; PM.picked = [];
+  }
+  el('pmClose').addEventListener('click', closePickModal);
+  el('pmBg').addEventListener('click', closePickModal);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !el('pickModal').hidden) closePickModal();
+  });
+
+  function buildPmSpread(){
+    pmSpread.innerHTML = '';
+    var n = PM.order.length;
+    if(!n) return;
+    var view = pmWrap.clientWidth || 360;
+    var cardW = Math.round(Math.max(110, Math.min(136, view * 0.3)));
+    var cardH = Math.round(cardW * 1.62);
+    var step = Math.max(32, Math.min(38, cardW * 0.27));
+    var pad = Math.max(18, (view - cardW) / 2);
+    var drop = Math.max(20, Math.min(36, cardW * 0.25));
+    var trackW = Math.round(pad * 2 + cardW + (n - 1) * step);
+
+    pmSpread.style.width = trackW + 'px';
+    pmSpread.style.height = (cardH + drop + 6) + 'px';
+    PM.view = view; PM.cardW = cardW; PM.cardH = cardH; PM.step = step; PM.pad = pad; PM.drop = drop; PM.trackW = trackW;
+
+    for(var i = 0; i < n; i++){
+      var s = document.createElement('div');
+      s.className = 'slot';
+      s.dataset.i = i;
+      s.style.width = cardW + 'px';
+      s.style.height = cardH + 'px';
+      var t = n > 1 ? (i - (n - 1) / 2) / ((n - 1) / 2) : 0;
+      s.style.transform = 'translate3d(' + (pad + i * step).toFixed(1) + 'px,' + (drop * t * t).toFixed(1) + 'px,0) rotate(' + (5.2 * t).toFixed(2) + 'deg)';
+      s.style.zIndex = String(i + 1);
+      var b = document.createElement('div'); b.className = 'cardback';
+      var ck = document.createElement('div'); ck.className = 'chk'; ck.textContent = '\u2713';
+      s.appendChild(b); s.appendChild(ck);
+      pmSpread.appendChild(s);
+    }
+    void pmWrap.scrollWidth;
+    pmWrap.scrollLeft = Math.max(0, (trackW - view) / 2);
+    syncPm();
+  }
+
+  function pmCenterIndex(){
+    if(!PM.step) return 1;
+    var i = Math.round((pmWrap.scrollLeft + PM.view / 2 - PM.pad - PM.cardW / 2) / PM.step);
+    return Math.max(1, Math.min(PM.order.length, i + 1));
+  }
+  function syncPm(){
+    var max = Math.max(0, PM.trackW - PM.view);
+    var x = Math.max(0, Math.min(max, pmWrap.scrollLeft));
+    el('pmEdgeL').classList.toggle('show', x > 10);
+    el('pmEdgeR').classList.toggle('show', x < max - 10);
+    if(max < 2){ el('pmBar').style.opacity = '0'; }
+    else{
+      el('pmBar').style.opacity = '1';
+      el('pmBar').style.width = Math.max(7, (PM.view / PM.trackW) * 100).toFixed(2) + '%';
+      el('pmBar').style.left = ((x / PM.trackW) * 100).toFixed(2) + '%';
+    }
+    el('pmIndNum').textContent = pmCenterIndex() + ' / ' + PM.order.length;
+  }
+
+  pmWrap.addEventListener('scroll', function(){
+    syncPm();
+    el('pmHint').classList.add('dim');
+  }, { passive:true });
+
+  el('pmEdgeL').addEventListener('click', function(){ nudgePm(-1); });
+  el('pmEdgeR').addEventListener('click', function(){ nudgePm(1); });
+  function nudgePm(dir){
+    if(!PM.view) return;
+    pmWrap.scrollBy({ left: dir * Math.round(PM.view * 0.7), behavior:'smooth' });
+    el('pmHint').classList.add('dim');
+  }
+  el('pmBarBox').addEventListener('pointerdown', function(e){
+    var max = Math.max(0, PM.trackW - PM.view);
+    if(max < 2) return;
+    var r = this.getBoundingClientRect();
+    var ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
+    pmWrap.scrollLeft = ratio * max;
+  });
+
+  var PM_SLOP = 8;
+  var pmDrag = { on:false, x:0, sl:0 };
+  var pmTap = { x:0, y:0, moved:false };
+  pmWrap.addEventListener('pointerdown', function(e){
+    pmTap.x = e.clientX; pmTap.y = e.clientY; pmTap.moved = false;
+    if(e.pointerType === 'mouse' && e.button === 0){
+      pmDrag.on = true; pmDrag.x = e.clientX; pmDrag.sl = pmWrap.scrollLeft;
+    }
+  });
+  pmWrap.addEventListener('pointermove', function(e){
+    var dx = e.clientX - pmTap.x, dy = e.clientY - pmTap.y;
+    if(!pmTap.moved && (Math.abs(dx) > PM_SLOP || Math.abs(dy) > PM_SLOP)) pmTap.moved = true;
+    if(pmDrag.on){
+      var mx = e.clientX - pmDrag.x;
+      if(Math.abs(mx) > PM_SLOP){
+        pmWrap.scrollLeft = pmDrag.sl - mx;
+        pmWrap.classList.add('dragging');
+        if(e.cancelable) e.preventDefault();
+      }
+    }
+  }, { passive:false });
+  window.addEventListener('pointerup', function(){ pmDrag.on = false; pmWrap.classList.remove('dragging'); });
+  window.addEventListener('pointercancel', function(){ pmTap.moved = true; pmDrag.on = false; pmWrap.classList.remove('dragging'); });
+
+  pmSpread.addEventListener('click', function(e){
+    if(pmTap.moved){ pmTap.moved = false; return; }
+    var s = e.target.closest ? e.target.closest('.slot') : null;
+    if(!s) return;
+    togglePm(parseInt(s.dataset.i, 10));
+  });
+
+  function togglePm(i){
+    var at = PM.picked.indexOf(i);
+    if(at >= 0){
+      PM.picked.splice(at, 1);
+    }else{
+      if(PM.picked.length >= PM.limit){ toast('최대 ' + PM.limit + '장까지 고를 수 있어요'); return; }
+      PM.picked.push(i);
+    }
+    var s = pmSpread.children[i];
+    if(s) s.classList.toggle('sel', PM.picked.indexOf(i) >= 0);
+    renderPmTray();
+    el('pmHint').classList.add('dim');
+    if(navigator.vibrate) try{ navigator.vibrate(10); }catch(err){}
+  }
+
+  function renderPmTray(){
+    var tray = el('pmTray');
+    tray.innerHTML = '';
+    if(!PM.picked.length){
+      var em = document.createElement('span'); em.className = 'empty';
+      em.textContent = '고른 카드가 여기에 모입니다';
+      tray.appendChild(em);
+    }else{
+      PM.picked.forEach(function(oi){
+        var c = PM.cards[PM.order[oi]];
+        if(!c) return;
+        var chip = document.createElement('div'); chip.className = 'pm-chip';
+        var img = document.createElement('img'); img.src = c.img; img.alt = c.name || '';
+        var n = document.createElement('div'); n.className = 'n'; n.textContent = c.name || '';
+        var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '\u00d7';
+        rm.setAttribute('aria-label', (c.name || '') + ' 빼기');
+        rm.addEventListener('click', function(){ togglePm(oi); });
+        chip.appendChild(img); chip.appendChild(n); chip.appendChild(rm);
+        tray.appendChild(chip);
+      });
+    }
+    var btn = el('pmSave');
+    btn.disabled = !PM.picked.length;
+    btn.textContent = PM.picked.length ? '선택한 카드 ' + PM.picked.length + '장 넣기' : '선택한 카드 넣기';
+  }
+
+  function commitPm(orderIdx){
+    var h = PM.rec;
+    if(!h || !orderIdx.length) return;
+    var all = h.cards || [];
+    var maxPos = 0;
+    all.forEach(function(c){ if(+c.pos > maxPos) maxPos = +c.pos; });
+    var added = 0;
+    orderIdx.forEach(function(oi){
+      var c = PM.cards[PM.order[oi]];
+      if(!c) return;
+      all.push({ id:c.id, name:c.name, name_en:c.name_en, pos:maxPos + added + 1, extra:true });
+      added += 1;
+    });
+    if(!added) return;
+    h.cards = all;
+    h._extraAt = new Date().toISOString();
+    h._manual = true;
+    h._fresh = false;
+    saveHistory();
+    renderFeed();
+    toast(added + '장을 추가카드로 넣었어요');
+  }
+
+  el('pmSave').addEventListener('click', function(){
+    if(!PM.picked.length) return;
+    var sel = PM.picked.slice();
+    commitPm(sel);
+    closePickModal();
+  });
+
+  el('pmQuick').addEventListener('click', function(){
+    if(!PM.rec) return;
+    var room = PM.limit - PM.picked.length;
+    if(room <= 0){ toast('이미 ' + PM.limit + '장을 골랐어요'); return; }
+    var pool = [];
+    PM.order.forEach(function(oi, k){ if(PM.picked.indexOf(k) < 0) pool.push(k); });
+    if(!pool.length) return;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    commitPm([pick]);
+    closePickModal();
+  });
 
   /* ---------- 시작 ---------- */
   loadTopic();

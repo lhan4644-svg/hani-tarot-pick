@@ -66,7 +66,7 @@
   input[type=text]:focus,textarea:focus{border-color:rgba(233,226,211,.42)}
   input::placeholder,textarea::placeholder{color:rgba(233,226,211,.24)}
 
-  .chips{display:flex;gap:9px}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .chip{
     flex:1;appearance:none;background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--ivory-dim);
     border-radius:12px;padding:11px 0;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -103,22 +103,65 @@
     font-family:var(--serif);font-size:13px;line-height:1.7;color:rgba(233,226,211,.55);
     border-left:1px solid rgba(138,63,63,.6);padding:2px 0 2px 12px;margin:14px 0 4px;
   }
-  .fan-wrap{position:relative;margin:18px -6px 0;padding-top:6px}
-  .fan-wrap::after{
-    content:"";position:absolute;left:12%;right:12%;bottom:2px;height:26px;border-radius:50%;
-    background:radial-gradient(50% 100% at 50% 50%,rgba(0,0,0,.55),transparent 70%);filter:blur(6px);pointer-events:none;
+  /* ── 가로 스와이프 스프레드 ── */
+  .spread-outer{position:relative;margin:12px -20px 0}
+  .spread-wrap{
+    position:relative;padding:32px 0 16px;
+    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
+    scrollbar-width:none;-ms-overflow-style:none;
+    cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+            mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
   }
-  .fan{position:relative;width:100%;touch-action:manipulation}
-  .slot{position:absolute;left:0;top:0;will-change:transform;cursor:pointer}
+  .spread-wrap::-webkit-scrollbar{display:none;width:0;height:0}
+  .spread-wrap.dragging{cursor:grabbing}
+  .spread{position:relative;height:1px}
+  .slot{position:absolute;left:0;top:0;will-change:transform;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .cardback{
     width:100%;height:100%;border-radius:6.5%/4.4%;
     background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;
-    box-shadow:0 1px 2px rgba(0,0,0,.65), 0 10px 22px -12px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.35);
-    transition:box-shadow .2s;
+    box-shadow:0 1px 2px rgba(0,0,0,.6), 0 12px 26px -14px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.4);
+    transition:transform .22s cubic-bezier(.2,.8,.3,1), box-shadow .22s, opacity .3s;
+  }
+  .slot:hover{z-index:900 !important}
+  .slot:hover .cardback{
+    transform:translateY(-13px) scale(1.02);
+    box-shadow:0 2px 4px rgba(0,0,0,.5), 0 22px 34px -16px rgba(0,0,0,.95), 0 0 0 1px rgba(233,226,211,.24);
+  }
+  @media (hover:none){
+    .slot:active .cardback{transform:translateY(-9px) scale(1.01);box-shadow:0 2px 4px rgba(0,0,0,.5), 0 18px 30px -14px rgba(0,0,0,.95), 0 0 0 1px rgba(233,226,211,.2)}
   }
   .slot.taken{pointer-events:none}
+  .slot.taken .cardback{opacity:0;transform:translateY(-20px) scale(.86)}
 
-  .hint{text-align:center;font-size:11.5px;letter-spacing:.06em;color:rgba(233,226,211,.3);margin:22px 0 0}
+  .edge{
+    position:absolute;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;z-index:6;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    border:1px solid rgba(233,226,211,.2);background:rgba(11,12,14,.62);color:rgba(233,226,211,.78);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;
+    opacity:0;transform:scale(.9);pointer-events:none;transition:opacity .25s,transform .25s;
+    box-shadow:0 6px 16px -8px rgba(0,0,0,.9);
+  }
+  .edge.show{opacity:1;transform:none;pointer-events:auto}
+  .edge svg{width:18px;height:18px}
+  .edge-l{left:6px}
+  .edge-r{right:6px}
+
+  .spread-ind{display:flex;align-items:center;gap:11px;margin:3px 24px 0;transition:opacity .3s}
+  .ind-num{font-family:var(--serif);font-size:10.5px;letter-spacing:.1em;color:rgba(233,226,211,.4);white-space:nowrap;min-width:44px}
+  .spread-bar{position:relative;height:2px;flex:1;border-radius:2px;background:rgba(233,226,211,.09);cursor:pointer;transition:opacity .3s}
+  .spread-bar::after{content:"";position:absolute;left:0;right:0;top:-11px;bottom:-11px}
+  .spread-bar i{position:absolute;top:-1px;bottom:-1px;left:0;width:30%;border-radius:2px;background:rgba(233,226,211,.45)}
+
+  .swipe-hint{
+    display:flex;align-items:center;justify-content:center;gap:7px;margin:13px 0 0;
+    font-size:11.5px;letter-spacing:.05em;color:rgba(233,226,211,.44);transition:opacity .5s;
+  }
+  .swipe-hint .arw{font-size:13px;line-height:1;color:rgba(180,110,110,.95)}
+  .swipe-hint.dim{opacity:.3}
+
+  .hint{text-align:center;font-size:11.5px;letter-spacing:.06em;color:rgba(233,226,211,.3);margin:9px 0 0}
   .tray{display:flex;justify-content:center;gap:8px;min-height:56px;margin-top:16px;align-items:center}
   .tray .mini{
     width:36px;height:52px;border-radius:4px;background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;
@@ -137,10 +180,11 @@
     color:var(--ivory-dim);margin:34px 0 18px;
   }
   .reveal-title.sub{font-size:12.5px;letter-spacing:.2em;color:rgba(233,226,211,.52);margin:30px 0 14px}
-  .revealed{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px}
-  .rcard{width:calc((100% - 24px)/3);max-width:132px;text-align:center;animation:deal .6s cubic-bezier(.2,.8,.3,1) both}
-  .revealed.duo .rcard{width:calc((100% - 12px)/2);max-width:148px}
-  .revealed.solo .rcard{width:56%}
+  .revealed{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:16px 10px}
+  .rcard{width:100%;max-width:132px;text-align:center;animation:deal .6s cubic-bezier(.2,.8,.3,1) both}
+  .revealed.dense{gap:13px 7px}
+  .revealed.dense .rcard .nm{font-size:10.5px;line-height:1.35}
+  .revealed.dense .badge{font-size:10px;min-width:17px;height:17px;padding:0 4px}
   @keyframes deal{from{opacity:0;transform:translateY(14px) rotate(-2deg) scale(.96)}to{opacity:1;transform:none}}
   .shot{position:relative;border-radius:7px;overflow:hidden;line-height:0;box-shadow:0 10px 24px -12px rgba(0,0,0,.95),0 0 0 1px rgba(233,226,211,.12)}
   .shot img{width:100%;display:block}
@@ -191,11 +235,12 @@
     <div class="field">
       <label>배열법</label>
       <div class="chips" id="chips">
-        <button class="chip" data-n="1"><b>1장</b><span>원카드</span></button>
         <button class="chip on" data-n="3"><b>3장</b><span>3카드</span></button>
         <button class="chip" data-n="6"><b>6장</b><span>미니 켈틱</span></button>
+        <button class="chip" data-n="8"><b>8장</b><span>켈틱+추가 2장</span></button>
+        <button class="chip" data-n="10"><b>10장</b><span>켈틱 크로스</span></button>
       </div>
-      <p class="tips">3카드 · 미니 켈틱은 뽑은 뒤 남은 카드에서 추가카드를 2장까지 더 뽑을 수 있어요.</p>
+      <p class="tips">3카드 · 미니 켈틱 · 켈틱 크로스는 뽑은 뒤 남은 카드에서 추가카드를 2장까지 더 뽑을 수 있어요. 8장은 6+2장을 한 번에 뽑습니다.</p>
     </div>
     <div class="btn-row"><button class="btn primary" id="btn-start">카드 뽑기 시작</button></div>
   </section>
@@ -207,7 +252,16 @@
       <div class="counter"><b id="c-now">0</b>/<span id="c-total">3</span></div>
     </div>
     <div class="question" id="q-line" hidden></div>
-    <div class="fan-wrap"><div class="fan" id="fan"></div></div>
+    <div class="spread-outer">
+      <div class="spread-wrap" id="spreadWrap"><div class="spread" id="spread"></div></div>
+      <button class="edge edge-l" id="edgeL" type="button" aria-label="왼쪽 카드 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="edge edge-r" id="edgeR" type="button" aria-label="오른쪽 카드 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="spread-ind" id="spreadInd">
+      <span class="ind-num" id="indNum">1 / 78</span>
+      <div class="spread-bar" id="spreadBarBox"><i id="spreadBar"></i></div>
+    </div>
+    <p class="swipe-hint" id="swipeHint"><span class="arw">&#8596;</span> 좌우로 밀어서 카드를 골라보세요</p>
     <p class="hint" id="hint">카드를 한 장씩 눌러 뽑아주세요</p>
     <div class="tray" id="tray"><span class="empty">아직 뽑은 카드가 없습니다</span></div>
     <div class="btn-row">
@@ -249,14 +303,14 @@
   function qs(k){ return params.get(k); }
 
   /* ---------- 배열법 ---------- */
-  /* total: 1(원카드) · 3(3카드) · 6(미니 켈틱) · 8(미니 켈틱 + 추가 2장) */
+  /* total: 3(3카드) · 6(미니 켈틱) · 8(미니 켈틱 + 추가 2장) · 10(켈틱 크로스) */
   var BY_KEY = {
-    one:1, single:1, '1':1,
     three:3, '3':3,
     celtic:6, mini:6, '6':6,
-    celtic8:8, '8':8, celtic_plus:8, celticplus:8
+    celtic8:8, '8':8, celtic_plus:8, celticplus:8,
+    celtic10:10, '10':10, celtic_cross:10, celticcross:10, cross:10
   };
-  var BY_N = {1:1, 3:3, 6:6, 8:8};
+  var BY_N = {3:3, 6:6, 8:8, 10:10};
 
   function resolveTotal(){
     var sp = (qs('spread') || '').trim().toLowerCase();
@@ -266,9 +320,9 @@
   }
 
   function spreadKey(){
-    return state.total === 1 ? 'one'
-         : state.total === 3 ? 'three'
+    return state.total === 3 ? 'three'
          : state.total === 6 ? 'celtic'
+         : state.total === 10 ? 'celtic10'
          : 'celtic8';
   }
 
@@ -289,7 +343,8 @@
     extras: [],          // 확정된 추가카드
     limit: 3,
     minPick: 3,
-    last: null
+    last: null,
+    takenIdx: []
   };
 
   var el = function(id){ return document.getElementById(id); };
@@ -317,7 +372,12 @@
       if(!CARDS.length){ toast('카드 데이터를 불러오지 못했어요'); return; }
       syncChips();
       if(qs('name') || qs('q') || qs('n') || qs('spread')) startSession();
-      window.addEventListener('resize', function(){ if(screens.draw.classList.contains('active')) layoutFan(); });
+      var rz = null;
+      window.addEventListener('resize', function(){
+        if(!screens.draw.classList.contains('active')) return;
+        clearTimeout(rz);
+        rz = setTimeout(function(){ if(screens.draw.classList.contains('active')) buildSpread(); }, 180);
+      });
     })
     .catch(function(){ toast('카드 데이터를 불러오지 못했어요'); });
 
@@ -342,9 +402,9 @@
   /* ---------- 세션 ---------- */
   function configure(){
     var t = state.total;
-    if(t >= 8){ state.baseCount = 6; state.upfrontExtra = 2; state.extraMax = 0; }
-    else if(t >= 3){ state.baseCount = t; state.upfrontExtra = 0; state.extraMax = 2; }
-    else { state.baseCount = 1; state.upfrontExtra = 0; state.extraMax = 0; }
+    if(t >= 10){ state.baseCount = 10; state.upfrontExtra = 0; state.extraMax = 2; }
+    else if(t >= 8){ state.baseCount = 6; state.upfrontExtra = 2; state.extraMax = 0; }
+    else { state.baseCount = t; state.upfrontExtra = 0; state.extraMax = 2; }
   }
 
   function startSession(){
@@ -357,6 +417,7 @@
   function beginBase(){
     state.phase = 'base';
     state.picked = [];
+    state.takenIdx = [];
     state.limit = state.baseCount + state.upfrontExtra;
     state.minPick = state.limit;
     state.deck = CARDS.slice();
@@ -372,7 +433,7 @@
     renderTray();
     shuffleOrder();
     show('draw');
-    buildFan();
+    buildSpread();
   }
 
   function beginExtra(){
@@ -380,6 +441,7 @@
     if(remain <= 0) return;
     state.phase = 'extra';
     state.picked = [];
+    state.takenIdx = [];
     state.limit = remain;
     state.minPick = 1;
     var used = {};
@@ -396,7 +458,7 @@
     renderTray();
     shuffleOrder();
     show('draw');
-    buildFan();
+    buildSpread();
   }
 
   function baseHint(){
@@ -419,104 +481,151 @@
 
   function shuffleDeck(){
     state.picked = [];
+    state.takenIdx = [];
     el('c-now').textContent = '0';
     el('btn-send').disabled = true;
     el('hint').textContent = state.phase === 'base' ? baseHint() : el('hint').textContent;
     renderTray();
     shuffleOrder();
-    buildFan();
+    buildSpread();
   }
 
-  /* ---------- 부채꼴 카드 ---------- */
-  var fan = el('fan');
-  var layout = { W:0, cardW:0, cardH:0, R:0, A:34, cx:0, baseY:0 };
+  /* ---------- 가로 스와이프 스프레드 ---------- */
+  var spreadBox = el('spread'), wrap = el('spreadWrap');
+  var SP = { cardW:0, cardH:0, step:0, pad:0, drop:0, trackW:0, view:0 };
 
-  function buildFan(){
-    fan.innerHTML = '';
+  function buildSpread(){
+    spreadBox.innerHTML = '';
     var n = state.order.length;
+    if(!n){ spreadBox.style.width = '100%'; spreadBox.style.height = '0px'; return; }
+
+    var view = wrap.clientWidth || 360;
+    var cardW = Math.round(Math.max(120, Math.min(136, view * 0.335)));
+    var cardH = Math.round(cardW * 1.62);
+    var step = Math.max(32, Math.min(38, cardW * 0.27));
+    var pad = Math.max(18, (view - cardW) / 2);
+    var drop = Math.max(20, Math.min(36, cardW * 0.26));
+    var trackW = Math.round(pad * 2 + cardW + (n - 1) * step);
+
+    spreadBox.style.width = trackW + 'px';
+    spreadBox.style.height = (cardH + drop + 6) + 'px';
+    SP = { cardW:cardW, cardH:cardH, step:step, pad:pad, drop:drop, trackW:trackW, view:view };
+
     for(var i = 0; i < n; i++){
       var s = document.createElement('div');
       s.className = 'slot';
       s.dataset.i = i;
+      s.style.width = cardW + 'px';
+      s.style.height = cardH + 'px';
+      var t = n > 1 ? (i - (n - 1) / 2) / ((n - 1) / 2) : 0;
+      s.style.transform = 'translate3d(' + (pad + i * step).toFixed(1) + 'px,' + (drop * t * t).toFixed(1) + 'px,0)
+        rotate(' + (5.2 * t).toFixed(2) + 'deg)';
+      s.style.zIndex = String(i + 1);
       var back = document.createElement('div');
       back.className = 'cardback';
       s.appendChild(back);
-      fan.appendChild(s);
+      spreadBox.appendChild(s);
     }
-    layoutFan();
+
+    state.takenIdx.forEach(function(k){
+      var s = spreadBox.children[k];
+      if(s){ s.classList.add('taken'); s.style.opacity = '0'; s.style.visibility = 'hidden'; }
+    });
+
+    void wrap.scrollWidth;
+    wrap.scrollLeft = Math.max(0, (trackW - view) / 2);
+    syncSpread();
   }
 
-  function layoutFan(){
-    var slots = fan.children;
-    var n = slots.length; if(!n) return;
-    var W = fan.clientWidth || fan.parentNode.clientWidth;
-    var cardW = Math.max(52, Math.min(112, W * 0.27));
-    var cardH = cardW * 1.5;
-    var A = 34 * Math.PI/180;
-    var R = Math.max(cardH*1.1, (W*0.5 - cardW*0.85) / Math.sin(A));
-    var cx = W/2;
-    var top = 6 + cardW*0.12;
-    var lift = R*(1 - Math.cos(A));
-    fan.style.height = (cardH + lift + top) + 'px';
-    layout = { W:W, cardW:cardW, cardH:cardH, R:R, A:34, cx:cx };
-
-    for(var i = 0; i < n; i++){
-      var t = n === 1 ? 0.5 : i/(n-1);
-      var a = (-34 + 68*t) * Math.PI/180;
-      var x = cx + R*Math.sin(a) - cardW/2;
-      var y = top + R*(1 - Math.cos(a));
-      var s = slots[i];
-      s.style.width = cardW + 'px';
-      s.style.height = cardH + 'px';
-      s.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + (a*180/Math.PI).toFixed(2) + 'deg)';
-      s.style.zIndex = String(i+1);
-    }
+  function centerIndex(){
+    if(!SP.step) return 1;
+    var i = Math.round((wrap.scrollLeft + SP.view / 2 - SP.pad - SP.cardW / 2) / SP.step);
+    return Math.max(1, Math.min(state.order.length, i + 1));
   }
 
-  fan.addEventListener('pointerdown', function(e){
-    if(state.picked.length >= state.limit) return;
-    var slots = fan.children; var n = slots.length; if(!n) return;
-    var rect = fan.getBoundingClientRect();
-    var x = e.clientX - rect.left;
-    var rel = Math.max(-1, Math.min(1, (x - layout.cx)/layout.R));
-    var a = Math.asin(rel) * 180/Math.PI;
-    var idx = Math.round((a + 34) / 68 * (n-1));
-    idx = Math.max(0, Math.min(n-1, idx));
-    var k = idx;
-    while(k >= 0 && slots[k] && slots[k].classList.contains('taken')) k--;
-    var k2 = idx + 1;
-    while(k2 < n && slots[k2].classList.contains('taken')) k2++;
-    if(k < 0 && k2 >= n) return;
-    var pick = (k >= 0 && (k2 >= n || idx - k <= k2 - idx)) ? k : k2;
-    pickCard(pick);
+  function syncSpread(){
+    var max = Math.max(0, SP.trackW - SP.view);
+    var x = Math.max(0, Math.min(max, wrap.scrollLeft));
+    el('edgeL').classList.toggle('show', x > 10);
+    el('edgeR').classList.toggle('show', x < max - 10);
+    var bar = el('spreadBar');
+    if(max < 2){
+      el('spreadInd').style.opacity = '0';
+    }else{
+      el('spreadInd').style.opacity = '1';
+      bar.style.width = Math.max(7, (SP.view / SP.trackW) * 100).toFixed(2) + '%';
+      bar.style.left = ((x / SP.trackW) * 100).toFixed(2) + '%';
+    }
+    el('indNum').textContent = centerIndex() + ' / ' + state.order.length;
+  }
+
+  function dimHint(){ el('swipeHint').classList.add('dim'); }
+
+  function nudge(dir){
+    if(!SP.view) return;
+    wrap.scrollBy({ left: dir * Math.round(SP.view * 0.7), behavior: 'smooth' });
+    dimHint();
+  }
+  el('edgeL').addEventListener('click', function(e){ e.stopPropagation(); nudge(-1); });
+  el('edgeR').addEventListener('click', function(e){ e.stopPropagation(); nudge(1); });
+  el('spreadBarBox').addEventListener('pointerdown', function(e){
+    var max = Math.max(0, SP.trackW - SP.view);
+    if(max < 2) return;
+    var r = this.getBoundingClientRect();
+    var ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
+    wrap.scrollLeft = ratio * max;
+    dimHint();
+  });
+
+  wrap.addEventListener('scroll', function(){ syncSpread(); dimHint(); }, { passive:true });
+
+  /* 터치·마우스: 8px 넘게 움직이면 탭이 아니라 스크롤로 본다 */
+  var TAP_SLOP = 8;
+  var drag = { on:false, x:0, sl:0 };
+  var tap = { x:0, y:0, moved:false };
+
+  wrap.addEventListener('pointerdown', function(e){
+    tap.x = e.clientX; tap.y = e.clientY; tap.moved = false;
+    if(e.pointerType === 'mouse' && e.button === 0){
+      drag.on = true; drag.x = e.clientX; drag.sl = wrap.scrollLeft;
+    }
+  });
+  wrap.addEventListener('pointermove', function(e){
+    var dx = e.clientX - tap.x, dy = e.clientY - tap.y;
+    if(!tap.moved && (Math.abs(dx) > TAP_SLOP || Math.abs(dy) > TAP_SLOP)) tap.moved = true;
+    if(drag.on){
+      var mx = e.clientX - drag.x;
+      if(Math.abs(mx) > TAP_SLOP){
+        wrap.scrollLeft = drag.sl - mx;
+        wrap.classList.add('dragging');
+        if(e.cancelable) e.preventDefault();
+      }
+    }
+  }, { passive:false });
+  function endDrag(){ drag.on = false; wrap.classList.remove('dragging'); }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', function(){ tap.moved = true; endDrag(); });
+
+  spreadBox.addEventListener('click', function(e){
+    if(tap.moved){ tap.moved = false; return; }
+    var s = e.target.closest ? e.target.closest('.slot') : null;
+    if(!s) return;
+    pickCard(parseInt(s.dataset.i, 10));
   });
 
   function pickCard(i){
-    var slot = fan.children[i];
+    if(state.picked.length >= state.limit) return;
+    var slot = spreadBox.children[i];
     if(!slot || slot.classList.contains('taken')) return;
     var card = state.deck[state.order[i]];
-    state.picked.push(card);
-    slot.classList.add('taken');
+    if(!card) return;
 
-    var trayRect = el('tray').getBoundingClientRect();
-    var r = slot.getBoundingClientRect();
-    var dx = trayRect.left + trayRect.width/2 - (r.left + r.width/2);
-    var dy = trayRect.top + trayRect.height/2 - (r.top + r.height/2);
-    var base = slot.style.transform;
-    slot.style.zIndex = '999';
-    try{
-      var anim = slot.animate([
-        { transform: base },
-        { transform: base + ' translate(' + (dx*0.18) + 'px,-22px) scale(1.06)', offset:0.3 },
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.34)', opacity:.15 }
-      ], { duration:520, easing:'cubic-bezier(.25,.8,.3,1)', fill:'forwards' });
-      anim.onfinish = function(){
-        try{ anim.cancel(); }catch(e){}
-        slot.style.opacity = '0'; slot.style.display = 'none';
-      };
-    }catch(err){
-      slot.style.opacity = '0';
-    }
+    state.picked.push(card);
+    state.takenIdx.push(i);
+    flyToTray(slot);
+    slot.classList.add('taken');
+    setTimeout(function(){ slot.style.visibility = 'hidden'; }, 360);
+    dimHint();
 
     el('c-now').textContent = String(state.picked.length);
     renderTray();
@@ -526,6 +635,28 @@
     else el('hint').textContent = enough ? '추가카드가 준비되었어요. 전달하기를 눌러주세요'
       : (state.limit === 1 ? '남은 카드에서 1장을 골라주세요' : '남은 카드에서 1~2장을 골라주세요');
     if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
+  }
+
+  function flyToTray(slot){
+    var r = slot.getBoundingClientRect();
+    var tr = el('tray').getBoundingClientRect();
+    var f = document.createElement('div');
+    f.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height +
+      'px;z-index:80;border-radius:6px;pointer-events:none;background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;' +
+      'box-shadow:0 12px 26px -10px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.4)';
+    document.body.appendChild(f);
+    var dx = (tr.left + tr.width / 2) - (r.left + r.width / 2);
+    var dy = (tr.top + tr.height / 2) - (r.top + r.height / 2);
+    try{
+      var a = f.animate([
+        { transform:'translate(0,0) scale(1) rotate(0deg)', opacity:1 },
+        { transform:'translate(' + (dx * 0.28) + 'px,' + (dy * 0.28 - 30) + 'px) scale(1.06) rotate(-4deg)', opacity:1, offset:0.34 },
+        { transform:'translate(' + dx + 'px,' + dy + 'px) scale(.34) rotate(0deg)', opacity:0 }
+      ], { duration:560, easing:'cubic-bezier(.25,.8,.3,1)', fill:'forwards' });
+      a.onfinish = function(){ if(f.parentNode) f.parentNode.removeChild(f); };
+    }catch(err){
+      if(f.parentNode) f.parentNode.removeChild(f);
+    }
   }
 
   function renderTray(){
@@ -653,10 +784,18 @@
     return found ? found.img : '';
   }
 
+  function colsFor(n, isExtra){
+    if(isExtra) return n >= 3 ? 3 : Math.max(1, n);
+    if(n >= 9) return 5;
+    if(n >= 7) return 4;
+    return Math.max(1, Math.min(3, n));
+  }
+
   function renderGroup(box, cards, isExtra){
     box.innerHTML = '';
-    box.classList.toggle('duo', !isExtra && cards.length === 2);
-    box.classList.toggle('solo', !isExtra && cards.length === 1);
+    var cols = colsFor(cards.length, isExtra);
+    box.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
+    box.classList.toggle('dense', cols >= 4);
     cards.forEach(function(c, i){
       var d = document.createElement('div');
       d.className = 'rcard';
