@@ -1,6 +1,6 @@
 {
  "_note": "available=false 카드는 뽑기 풀에서 제외됩니다. 현재 78장 전부 활성화되어 있습니다.",
- "version": "2026-11-28b",
+ "version": "2026-11-30",
  "total": 78,
  "active": 78,
  "cards": [
@@ -181,7 +181,7 @@
    "num": "XVII",
    "arcana": "major",
    "suit": null,
-   "img": "cards/star.jpg",
+   "img": "cards/star.jpg?v=2",
    "available": true
   },
   {
@@ -191,7 +191,7 @@
    "num": "XVIII",
    "arcana": "major",
    "suit": null,
-   "img": "cards/moon.jpg",
+   "img": "cards/moon.jpg?v=2",
    "available": true
   },
   {
