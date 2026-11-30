@@ -96,11 +96,34 @@
 
   /* 배열법 모양대로 보여주기 (3카드 / 미니 켈틱 / 켈틱 크로스) */
   .spread-grid{display:grid;gap:10px 7px;margin:12px auto 0;align-items:start;justify-items:stretch}
+  .spread-grid .cell{position:relative;display:flex;justify-content:center;align-items:flex-start;min-width:0}
   .spread-grid .cc{position:relative;flex:none;width:100%;max-width:none;min-width:0;text-align:center}
   .spread-grid .cc .n{font-size:9.5px;line-height:1.28}
   .spread-grid.s-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;max-width:none;width:100%}
-  .spread-grid.s-six{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:8px 5px;max-width:none;width:100%}
-  .spread-grid.s-ten{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:8px 4px;max-width:none;width:100%}
+  /* 미니 켈틱: 4번 - [1·2 겹침] - 6번 세 열, 5번 위·3번 아래 */
+  .spread-grid.s-six{grid-template-columns:1fr 1.9fr 1fr;grid-template-rows:repeat(3,auto);gap:8px 6px;max-width:none;width:100%}
+  /* 켈틱 크로스: 4번 - [1·2 겹침] - 6번 - 7~10번 세로줄 */
+  .spread-grid.s-ten{grid-template-columns:1fr 1.9fr 1fr 1fr;grid-template-rows:repeat(4,auto);gap:8px 4px;max-width:none;width:100%}
+  /* 가운데 칸(1·2겹침·5번·3번)은 카드 한 장 폭 = 1/1.9 */
+  .spread-grid .cell.mid > .cc{width:52.63%}
+  /* 1·2번 겹침: 1번을 그대로 두고 2번을 오른쪽 아래로 비끼워 얹는다 */
+  .spread-grid .cell.pair{display:block}
+  .spread-grid .cell.pair > .cc.base{width:52.63%;position:relative;z-index:1}
+  .spread-grid .cell.pair > .cc.over{
+    width:52.63%;position:absolute;left:0;top:0;z-index:2;border-radius:6px;
+    transform:translate(60%,62%) rotate(13deg);transform-origin:50% 50%;
+    box-shadow:0 14px 26px -10px rgba(0,0,0,.85), 0 0 0 1px rgba(233,226,211,.06);
+  }
+  .spread-grid .cell.pair .cc .n{display:none}
+  .spread-grid .cell.pair .pair-names{
+    margin-top:60%;display:flex;flex-wrap:wrap;justify-content:center;gap:1px 9px;
+    font-family:var(--serif);font-size:9.5px;line-height:1.35;color:var(--ivory-dim);text-align:center;
+  }
+  .spread-grid .cell.pair .pair-names .pn{white-space:nowrap}
+  .spread-grid .cell.pair .pair-names i{
+    font-style:normal;font-family:var(--sans);font-size:8.5px;color:#e0bcbc;letter-spacing:0;
+    border:1px solid rgba(138,63,63,.55);border-radius:3px;padding:0 2.5px;margin-right:3px;
+  }
   .cards.extras{margin-top:14px;align-items:flex-start}
   @media (max-width:560px){
     .app{padding-left:14px;padding-right:14px}
@@ -477,14 +500,48 @@
       var lay = spreadLayout(h, base.length);
       var box = document.createElement('div');
       box.className = lay ? ('spread-grid ' + lay.cls) : 'cards';
-      base.forEach(function(c, k){
-        var pos = (c && c.pos) ? parseInt(c.pos, 10) : (k + 1);
-        if(isNaN(pos)) pos = k + 1;
-        var cell = lay ? lay.map[pos] : null;
-        var node = cardNode(c, String(pos), false);
-        if(cell){ node.style.gridColumn = String(cell[0]); node.style.gridRow = String(cell[1]); }
-        box.appendChild(node);
-      });
+      if(!lay){
+        base.forEach(function(c, k){
+          var p = (c && c.pos) ? parseInt(c.pos, 10) : (k + 1);
+          if(isNaN(p)) p = k + 1;
+          box.appendChild(cardNode(c, String(p), false));
+        });
+      } else {
+        /* 같은 칸에 두 장(1·2번)이 오면 한 칸에 묶어 겹쳐 놓는다 */
+        var cells = [], byKey = {};
+        base.forEach(function(c, k){
+          var p = (c && c.pos) ? parseInt(c.pos, 10) : (k + 1);
+          if(isNaN(p)) p = k + 1;
+          var cell = lay.map[p] || [k + 1, 1];
+          var key = cell[0] + ',' + cell[1];
+          if(!byKey[key]){ byKey[key] = { cell: cell, items: [] }; cells.push(byKey[key]); }
+          byKey[key].items.push({ card: c, pos: p });
+        });
+        cells.forEach(function(g){
+          var wrap = document.createElement('div');
+          wrap.className = 'cell' + (g.items.length > 1 ? ' pair' : (lay.mid && g.cell[0] === lay.mid ? ' mid' : ''));
+          wrap.style.gridColumn = String(g.cell[0]);
+          wrap.style.gridRow = String(g.cell[1]);
+          g.items.forEach(function(it, idx){
+            var node = cardNode(it.card, String(it.pos), false);
+            if(g.items.length > 1) node.classList.add(idx === 0 ? 'base' : 'over');
+            wrap.appendChild(node);
+          });
+          if(g.items.length > 1){
+            var nm = document.createElement('div');
+            nm.className = 'pair-names';
+            g.items.forEach(function(it){
+              var s = document.createElement('span'); s.className = 'pn';
+              var b = document.createElement('i'); b.textContent = String(it.pos);
+              s.appendChild(b);
+              s.appendChild(document.createTextNode(cardLabel(it.card)));
+              nm.appendChild(s);
+            });
+            wrap.appendChild(nm);
+          }
+          box.appendChild(wrap);
+        });
+      }
       d.appendChild(box);
       if(extra.length){
         var exBox = document.createElement('div'); exBox.className = 'cards extras';
@@ -515,18 +572,22 @@
       feed.appendChild(d);
     });
   }
-  /* 배열법별 카드 자리 — [열, 행] */
+  /* 배열법별 카드 자리 — [열, 행] (1·2번은 같은 칸에 겹쳐 놓는다) */
   var SPREAD_GRID = {
     three: { cls:'s-three', size:3, map:{
       1:[1,1], 2:[2,1], 3:[3,1] } },
-    /* 미니 켈틱: 십자(5 위 · 4 왼쪽 · 1·2 중앙 · 6 오른쪽 · 3 아래) */
-    celtic: { cls:'s-six', size:6, map:{
-      5:[2,1], 4:[1,2], 1:[2,2], 2:[3,2], 6:[4,2], 3:[2,3] } },
+    /* 미니 켈틱: 4번 왼쪽 · 1·2번 겹침 가운데 · 6번 오른쪽, 5번 위 · 3번 아래 */
+    celtic: { cls:'s-six', size:6, mid:2, map:{
+      5:[2,1], 4:[1,2], 1:[2,2], 2:[2,2], 6:[3,2], 3:[2,3] } },
     /* 켈틱 크로스: 앞의 십자 + 오른쪽 기둥 7~10 아래에서 위로 */
-    celtic10: { cls:'s-ten', size:10, map:{
-      5:[2,1], 4:[1,2], 1:[2,2], 2:[3,2], 6:[4,2], 3:[2,3],
-      10:[5,1], 9:[5,2], 8:[5,3], 7:[5,4] } }
+    celtic10: { cls:'s-ten', size:10, mid:2, map:{
+      5:[2,1], 4:[1,2], 1:[2,2], 2:[2,2], 6:[3,2], 3:[2,3],
+      10:[4,1], 9:[4,2], 8:[4,3], 7:[4,4] } }
   };
+  function cardLabel(c){
+    var meta = (c && cardMap[c.id]) || {};
+    return (c && (c.name || meta.name)) || (c && c.id) || '';
+  }
   function spreadLayout(h, n){
     var g = h && SPREAD_GRID[h.spread];
     if(!g){                                    // 배열법 정보가 없으면 장수로 추정
