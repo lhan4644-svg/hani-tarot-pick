@@ -83,6 +83,10 @@
   .cards{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:12px}
   .cc{position:relative;flex:1 1 64px;max-width:104px;min-width:0;text-align:center}
   @media (max-width:560px){.cc{flex:1 1 28%;max-width:none}}
+  /* 추가카드는 본문 카드보다 항상 작게 — 1~2장이어도 화면을 채우지 않는다 */
+  .cards.extras .cc{flex:0 0 clamp(46px,15vw,60px);max-width:60px}
+  .cards.extras .cc .n{font-size:9.5px;line-height:1.25}
+  @media (min-width:561px){.cards.extras .cc{flex:0 0 84px;max-width:90px}}
   .cc img{width:100%;height:auto;object-fit:cover;border-radius:6px;box-shadow:0 8px 18px -12px #000, 0 0 0 1px rgba(233,226,211,.1);display:block;background:#121316}
   .cc .num{position:absolute;top:4px;left:4px;min-width:17px;height:17px;padding:0 4px;border-radius:5px;background:rgba(9,10,12,.84);border:1px solid rgba(233,226,211,.34);color:var(--ivory);font-family:var(--serif);font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center}
   .cc .num.plus{background:rgba(138,63,63,.92);border-color:rgba(233,226,211,.3)}
@@ -94,10 +98,14 @@
   .spread-grid{display:grid;gap:10px 7px;margin:12px auto 0;align-items:start;justify-items:stretch}
   .spread-grid .cc{position:relative;flex:none;width:100%;max-width:none;min-width:0;text-align:center}
   .spread-grid .cc .n{font-size:9.5px;line-height:1.28}
-  .spread-grid.s-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 10px;max-width:430px}
-  .spread-grid.s-six{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);max-width:360px}
-  .spread-grid.s-ten{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:9px 6px;max-width:450px}
-  .cards.extras{margin-top:14px}
+  .spread-grid.s-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;max-width:none;width:100%}
+  .spread-grid.s-six{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:8px 5px;max-width:none;width:100%}
+  .spread-grid.s-ten{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:8px 4px;max-width:none;width:100%}
+  .cards.extras{margin-top:14px;align-items:flex-start}
+  @media (max-width:560px){
+    .app{padding-left:14px;padding-right:14px}
+    .entry{padding:15px 10px 13px}
+  }
   .tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:999px;border:1px solid rgba(138,63,63,.7);background:rgba(138,63,63,.18);color:#e0bcbc;font-family:var(--sans);font-size:9.5px;letter-spacing:.1em;vertical-align:middle}
   .hintline{font-size:11px;line-height:1.65;color:var(--ivory-faint);letter-spacing:.02em;margin:8px 1px 0}
   .empty{color:var(--ivory-faint);font-size:12.5px;line-height:1.9;text-align:center;padding:26px 10px;letter-spacing:.02em}
