@@ -93,6 +93,9 @@
   .btn-row{display:flex;gap:10px;margin-top:16px}
   .btn-row .btn{flex:1}
   #s-draw .btn-row .btn.ghost{flex:0 0 32%}
+  /* 결과 화면 버튼 줄 — 복사 · 다음 질문 뽑기 나란히 */
+  #s-result .btn-row{gap:9px}
+  #s-result .btn-row .btn{padding:14px 8px;font-size:13.5px;letter-spacing:.03em;white-space:nowrap}
 
   /* 뽑기 화면 */
   .draw-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
@@ -265,7 +268,10 @@
     <h2 class="reveal-title" id="base-title">내가 뽑은 카드</h2>
     <div class="revealed" id="revealed"></div>
 
-    <div class="btn-row"><button class="btn ghost" id="btn-copy">결과 텍스트 복사</button></div>
+    <div class="btn-row">
+      <button class="btn ghost" id="btn-copy">결과 텍스트 복사</button>
+      <button class="btn primary" id="btn-next">다음 질문 뽑기</button>
+    </div>
     <button class="btn primary" id="btn-retry" style="margin-top:10px" hidden>다시 전달하기</button>
   </section>
 </div>
@@ -316,6 +322,7 @@
     limit: 3,
     minPick: 3,
     last: null,
+    sent: false,         // 지금 뽑은 카드를 전달했는지
     takenIdx: []
   };
 
@@ -654,6 +661,7 @@
 
   function sendBase(){
     state.base = state.picked.slice();
+    state.sent = true;
     var cards = state.base.map(function(c,i){ return entryOf(c, i+1); });
     var s = stamp();
     var data = {
@@ -765,6 +773,61 @@
       fallbackCopy(text, done);
     }
   });
+
+  /* ---------- 다음 질문 뽑기 ---------- */
+  /* 횟수·쿨다운 제한 없이 결과 화면에서 새 질문으로 다시 뽑는다.
+     이름(name)과 토픽(t)은 링크 그대로 두고, 질문은 새로 받는다. */
+  function resetResult(){
+    state.picked = [];
+    state.takenIdx = [];
+    state.base = [];
+    state.last = null;
+    state.sent = false;
+    state.question = '';
+    if(el('in-q')) el('in-q').value = '';
+    el('warn').hidden = true;
+    el('warn').textContent = '';
+    el('revealed').innerHTML = '';
+    el('btn-retry').hidden = true;
+    el('btn-retry').disabled = false;
+    el('btn-send').disabled = true;
+    el('btn-send').textContent = '카드 전달하기';
+    el('c-now').textContent = '0';
+    el('tray').innerHTML = '';
+    el('q-line').hidden = true;
+    el('q-line').textContent = '';
+    el('done-title').textContent = '전달 완료';
+    el('done-sub').textContent = '카드가 상담사에게 전달되었습니다';
+  }
+
+  function nextQuestion(){
+    resetResult();
+    var spRaw = (qs('spread') || '').trim();
+    var nRaw = parseInt(qs('n'), 10);
+    var hasSpread = !!spRaw || !!BY_N[nRaw];
+    if(hasSpread){
+      state.total = resolveTotal();
+      startSession();                       // 새 sid · 새 카드로 셔플 · 뽑기 화면
+      return;
+    }
+    /* 배열법이 정해지지 않은 링크 → 배열법 선택 화면으로 */
+    el('lead-title').textContent = '마음속 질문을 떠올려 주세요';
+    if(state.topic && el('lead-note')) el('lead-note').hidden = false;
+    if(pickerMode){
+      showPicker();                         // 이름만 있는 링크: 배열법만 고르게
+    }else{
+      el('f-name').hidden = false;
+      el('f-q').hidden = false;
+      if(el('in-name')) el('in-name').value = state.name || '';
+      if(el('in-q')) el('in-q').value = '';
+      if(state.total !== 3 && state.total !== 6 && state.total !== 10) state.total = 3;
+      syncChips();
+      el('btn-start').disabled = false;
+    }
+    show('intro');
+  }
+
+  el('btn-next').addEventListener('click', nextQuestion);
 
   function fallbackCopy(text, cb){
     var ta = document.createElement('textarea');
