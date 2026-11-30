@@ -1,6 +1,6 @@
 {
  "_note": "available=false 카드는 뽑기 풀에서 제외됩니다. 현재 78장 전부 활성화되어 있습니다.",
- "version": "2026-11-30",
+ "version": "2026-11-30b",
  "total": 78,
  "active": 78,
  "cards": [
@@ -11,7 +11,7 @@
    "num": "0",
    "arcana": "major",
    "suit": null,
-   "img": "cards/fool.jpg",
+   "img": "cards/fool.jpg?v=3",
    "available": true
   },
   {
@@ -21,7 +21,7 @@
    "num": "I",
    "arcana": "major",
    "suit": null,
-   "img": "cards/magician.jpg",
+   "img": "cards/magician.jpg?v=3",
    "available": true
   },
   {
@@ -31,7 +31,7 @@
    "num": "II",
    "arcana": "major",
    "suit": null,
-   "img": "cards/high_priestess.jpg",
+   "img": "cards/high_priestess.jpg?v=3",
    "available": true
   },
   {
@@ -41,7 +41,7 @@
    "num": "III",
    "arcana": "major",
    "suit": null,
-   "img": "cards/empress.jpg",
+   "img": "cards/empress.jpg?v=3",
    "available": true
   },
   {
@@ -51,7 +51,7 @@
    "num": "IV",
    "arcana": "major",
    "suit": null,
-   "img": "cards/emperor.jpg",
+   "img": "cards/emperor.jpg?v=3",
    "available": true
   },
   {
@@ -61,7 +61,7 @@
    "num": "V",
    "arcana": "major",
    "suit": null,
-   "img": "cards/hierophant.jpg",
+   "img": "cards/hierophant.jpg?v=3",
    "available": true
   },
   {
@@ -71,7 +71,7 @@
    "num": "VI",
    "arcana": "major",
    "suit": null,
-   "img": "cards/lovers.jpg",
+   "img": "cards/lovers.jpg?v=3",
    "available": true
   },
   {
@@ -81,7 +81,7 @@
    "num": "VII",
    "arcana": "major",
    "suit": null,
-   "img": "cards/chariot.jpg",
+   "img": "cards/chariot.jpg?v=3",
    "available": true
   },
   {
@@ -91,7 +91,7 @@
    "num": "VIII",
    "arcana": "major",
    "suit": null,
-   "img": "cards/strength.jpg",
+   "img": "cards/strength.jpg?v=3",
    "available": true
   },
   {
@@ -101,7 +101,7 @@
    "num": "IX",
    "arcana": "major",
    "suit": null,
-   "img": "cards/hermit.jpg",
+   "img": "cards/hermit.jpg?v=3",
    "available": true
   },
   {
@@ -111,7 +111,7 @@
    "num": "X",
    "arcana": "major",
    "suit": null,
-   "img": "cards/wheel.jpg",
+   "img": "cards/wheel.jpg?v=3",
    "available": true
   },
   {
@@ -121,7 +121,7 @@
    "num": "XI",
    "arcana": "major",
    "suit": null,
-   "img": "cards/justice.jpg",
+   "img": "cards/justice.jpg?v=3",
    "available": true
   },
   {
@@ -131,7 +131,7 @@
    "num": "XII",
    "arcana": "major",
    "suit": null,
-   "img": "cards/hanged_man.jpg",
+   "img": "cards/hanged_man.jpg?v=3",
    "available": true
   },
   {
@@ -141,7 +141,7 @@
    "num": "XIII",
    "arcana": "major",
    "suit": null,
-   "img": "cards/death.jpg",
+   "img": "cards/death.jpg?v=3",
    "available": true
   },
   {
@@ -151,7 +151,7 @@
    "num": "XIV",
    "arcana": "major",
    "suit": null,
-   "img": "cards/temperance.jpg",
+   "img": "cards/temperance.jpg?v=3",
    "available": true
   },
   {
@@ -161,7 +161,7 @@
    "num": "XV",
    "arcana": "major",
    "suit": null,
-   "img": "cards/devil.jpg",
+   "img": "cards/devil.jpg?v=3",
    "available": true
   },
   {
@@ -171,7 +171,7 @@
    "num": "XVI",
    "arcana": "major",
    "suit": null,
-   "img": "cards/tower.jpg",
+   "img": "cards/tower.jpg?v=3",
    "available": true
   },
   {
@@ -181,7 +181,7 @@
    "num": "XVII",
    "arcana": "major",
    "suit": null,
-   "img": "cards/star.jpg?v=2",
+   "img": "cards/star.jpg?v=3",
    "available": true
   },
   {
@@ -191,7 +191,7 @@
    "num": "XVIII",
    "arcana": "major",
    "suit": null,
-   "img": "cards/moon.jpg?v=2",
+   "img": "cards/moon.jpg?v=3",
    "available": true
   },
   {
@@ -201,7 +201,7 @@
    "num": "XIX",
    "arcana": "major",
    "suit": null,
-   "img": "cards/sun.jpg",
+   "img": "cards/sun.jpg?v=3",
    "available": true
   },
   {
@@ -211,7 +211,7 @@
    "num": "XX",
    "arcana": "major",
    "suit": null,
-   "img": "cards/judgement.jpg",
+   "img": "cards/judgement.jpg?v=3",
    "available": true
   },
   {
@@ -221,7 +221,7 @@
    "num": "XXI",
    "arcana": "major",
    "suit": null,
-   "img": "cards/world.jpg",
+   "img": "cards/world.jpg?v=3",
    "available": true
   },
   {
@@ -231,7 +231,7 @@
    "num": "2",
    "arcana": "minor",
    "suit": "wands",
-   "img": "cards/wands_02.jpg",
+   "img": "cards/wands_02.jpg?v=3",
    "available": true
   },
   {
@@ -241,7 +241,7 @@
    "num": "3",
    "arcana": "minor",
    "suit": "wands",
-   "img": "cards/wands_03.jpg",
+   "img": "cards/wands_03.jpg?v=3",
    "available": true
   },
   {
@@ -251,7 +251,7 @@
    "num": "4",
    "arcana": "minor",
    "suit": "wands",
-   "img": "cards/wands_04.jpg",
+   "img": "cards/wands_04.jpg?v=3",
    "available": true
   },
   {
@@ -261,7 +261,7 @@
    "num": "5",
    "arcana": "minor",
    "suit": "wands",
-   "img": "cards/wands_05.jpg",
+   "img": "cards/wands_05.jpg?v=3",
    "available": true
   },
   {
@@ -271,7 +271,7 @@
    "num": "6",
    "arcana": "minor",
    "suit": "wands",
-   "img": "cards/wands_06.jpg",
+   "img": "cards/wands_06.jpg?v=3",
    "available": true
   },
   {
@@ -281,7 +281,7 @@
    "num": "7",
    "arcana": "minor",
    "suit": "wands",
-   "img": "cards/wands_07.jpg",
+   "img": "cards/wands_07.jpg?v=3",
    "available": true
   },
   {
@@ -291,7 +291,7 @@
    "num": "8",
    "arcana": "minor",
    "suit": "wands",
-   "img": "cards/wands_08.jpg",
+   "img": "cards/wands_08.jpg?v=3",
    "available": true
   },
   {
@@ -301,7 +301,7 @@
    "num": "9",
    "arcana": "minor",
    "suit": "wands",
-   "img": "cards/wands_09.jpg",
+   "img": "cards/wands_09.jpg?v=3",
    "available": true
   },
   {
@@ -311,7 +311,7 @@
    "num": "10",
    "arcana": "minor",
    "suit": "wands",
-   "img": "cards/wands_10.jpg",
+   "img": "cards/wands_10.jpg?v=3",
    "available": true
   },
   {
@@ -321,7 +321,7 @@
    "num": "2",
    "arcana": "minor",
    "suit": "cups",
-   "img": "cards/cups_02.jpg",
+   "img": "cards/cups_02.jpg?v=3",
    "available": true
   },
   {
@@ -331,7 +331,7 @@
    "num": "3",
    "arcana": "minor",
    "suit": "cups",
-   "img": "cards/cups_03.jpg",
+   "img": "cards/cups_03.jpg?v=3",
    "available": true
   },
   {
@@ -341,7 +341,7 @@
    "num": "4",
    "arcana": "minor",
    "suit": "cups",
-   "img": "cards/cups_04.jpg",
+   "img": "cards/cups_04.jpg?v=3",
    "available": true
   },
   {
@@ -351,7 +351,7 @@
    "num": "5",
    "arcana": "minor",
    "suit": "cups",
-   "img": "cards/cups_05.jpg",
+   "img": "cards/cups_05.jpg?v=3",
    "available": true
   },
   {
@@ -361,7 +361,7 @@
    "num": "6",
    "arcana": "minor",
    "suit": "cups",
-   "img": "cards/cups_06.jpg",
+   "img": "cards/cups_06.jpg?v=3",
    "available": true
   },
   {
@@ -371,7 +371,7 @@
    "num": "7",
    "arcana": "minor",
    "suit": "cups",
-   "img": "cards/cups_07.jpg",
+   "img": "cards/cups_07.jpg?v=3",
    "available": true
   },
   {
@@ -381,7 +381,7 @@
    "num": "8",
    "arcana": "minor",
    "suit": "cups",
-   "img": "cards/cups_08.jpg",
+   "img": "cards/cups_08.jpg?v=3",
    "available": true
   },
   {
@@ -391,7 +391,7 @@
    "num": "9",
    "arcana": "minor",
    "suit": "cups",
-   "img": "cards/cups_09.jpg",
+   "img": "cards/cups_09.jpg?v=3",
    "available": true
   },
   {
@@ -401,7 +401,7 @@
    "num": "10",
    "arcana": "minor",
    "suit": "cups",
-   "img": "cards/cups_10.jpg",
+   "img": "cards/cups_10.jpg?v=3",
    "available": true
   },
   {
@@ -411,7 +411,7 @@
    "num": "2",
    "arcana": "minor",
    "suit": "swords",
-   "img": "cards/swords_02.jpg",
+   "img": "cards/swords_02.jpg?v=3",
    "available": true
   },
   {
@@ -421,7 +421,7 @@
    "num": "3",
    "arcana": "minor",
    "suit": "swords",
-   "img": "cards/swords_03.jpg",
+   "img": "cards/swords_03.jpg?v=3",
    "available": true
   },
   {
@@ -431,7 +431,7 @@
    "num": "4",
    "arcana": "minor",
    "suit": "swords",
-   "img": "cards/swords_04.jpg",
+   "img": "cards/swords_04.jpg?v=3",
    "available": true
   },
   {
@@ -441,7 +441,7 @@
    "num": "5",
    "arcana": "minor",
    "suit": "swords",
-   "img": "cards/swords_05.jpg",
+   "img": "cards/swords_05.jpg?v=3",
    "available": true
   },
   {
@@ -451,7 +451,7 @@
    "num": "6",
    "arcana": "minor",
    "suit": "swords",
-   "img": "cards/swords_06.jpg",
+   "img": "cards/swords_06.jpg?v=3",
    "available": true
   },
   {
@@ -461,7 +461,7 @@
    "num": "7",
    "arcana": "minor",
    "suit": "swords",
-   "img": "cards/swords_07.jpg",
+   "img": "cards/swords_07.jpg?v=3",
    "available": true
   },
   {
@@ -471,7 +471,7 @@
    "num": "8",
    "arcana": "minor",
    "suit": "swords",
-   "img": "cards/swords_08.jpg",
+   "img": "cards/swords_08.jpg?v=3",
    "available": true
   },
   {
@@ -481,7 +481,7 @@
    "num": "9",
    "arcana": "minor",
    "suit": "swords",
-   "img": "cards/swords_09.jpg",
+   "img": "cards/swords_09.jpg?v=3",
    "available": true
   },
   {
@@ -491,7 +491,7 @@
    "num": "10",
    "arcana": "minor",
    "suit": "swords",
-   "img": "cards/swords_10.jpg",
+   "img": "cards/swords_10.jpg?v=3",
    "available": true
   },
   {
@@ -501,7 +501,7 @@
    "num": "2",
    "arcana": "minor",
    "suit": "pentacles",
-   "img": "cards/pentacles_02.jpg",
+   "img": "cards/pentacles_02.jpg?v=3",
    "available": true
   },
   {
@@ -511,7 +511,7 @@
    "num": "3",
    "arcana": "minor",
    "suit": "pentacles",
-   "img": "cards/pentacles_03.jpg",
+   "img": "cards/pentacles_03.jpg?v=3",
    "available": true
   },
   {
@@ -521,7 +521,7 @@
    "num": "4",
    "arcana": "minor",
    "suit": "pentacles",
-   "img": "cards/pentacles_04.jpg",
+   "img": "cards/pentacles_04.jpg?v=3",
    "available": true
   },
   {
@@ -531,7 +531,7 @@
    "num": "5",
    "arcana": "minor",
    "suit": "pentacles",
-   "img": "cards/pentacles_05.jpg",
+   "img": "cards/pentacles_05.jpg?v=3",
    "available": true
   },
   {
@@ -541,7 +541,7 @@
    "num": "6",
    "arcana": "minor",
    "suit": "pentacles",
-   "img": "cards/pentacles_06.jpg",
+   "img": "cards/pentacles_06.jpg?v=3",
    "available": true
   },
   {
@@ -551,7 +551,7 @@
    "num": "7",
    "arcana": "minor",
    "suit": "pentacles",
-   "img": "cards/pentacles_07.jpg",
+   "img": "cards/pentacles_07.jpg?v=3",
    "available": true
   },
   {
@@ -561,7 +561,7 @@
    "num": "8",
    "arcana": "minor",
    "suit": "pentacles",
-   "img": "cards/pentacles_08.jpg",
+   "img": "cards/pentacles_08.jpg?v=3",
    "available": true
   },
   {
@@ -571,7 +571,7 @@
    "num": "9",
    "arcana": "minor",
    "suit": "pentacles",
-   "img": "cards/pentacles_09.jpg",
+   "img": "cards/pentacles_09.jpg?v=3",
    "available": true
   },
   {
@@ -581,7 +581,7 @@
    "num": "10",
    "arcana": "minor",
    "suit": "pentacles",
-   "img": "cards/pentacles_10.jpg",
+   "img": "cards/pentacles_10.jpg?v=3",
    "available": true
   },
   {
@@ -591,7 +591,7 @@
    "num": null,
    "arcana": "court",
    "suit": "wands",
-   "img": "cards/wands_king.jpg",
+   "img": "cards/wands_king.jpg?v=3",
    "available": true
   },
   {
@@ -601,7 +601,7 @@
    "num": null,
    "arcana": "court",
    "suit": "wands",
-   "img": "cards/wands_page.jpg",
+   "img": "cards/wands_page.jpg?v=3",
    "available": true
   },
   {
@@ -611,7 +611,7 @@
    "num": null,
    "arcana": "court",
    "suit": "wands",
-   "img": "cards/wands_knight.jpg",
+   "img": "cards/wands_knight.jpg?v=3",
    "available": true
   },
   {
@@ -621,7 +621,7 @@
    "num": null,
    "arcana": "court",
    "suit": "wands",
-   "img": "cards/wands_queen.jpg",
+   "img": "cards/wands_queen.jpg?v=3",
    "available": true
   },
   {
@@ -631,7 +631,7 @@
    "num": null,
    "arcana": "court",
    "suit": "cups",
-   "img": "cards/cups_king.jpg",
+   "img": "cards/cups_king.jpg?v=3",
    "available": true
   },
   {
@@ -641,7 +641,7 @@
    "num": null,
    "arcana": "court",
    "suit": "cups",
-   "img": "cards/cups_page.jpg",
+   "img": "cards/cups_page.jpg?v=3",
    "available": true
   },
   {
@@ -651,7 +651,7 @@
    "num": null,
    "arcana": "court",
    "suit": "cups",
-   "img": "cards/cups_knight.jpg",
+   "img": "cards/cups_knight.jpg?v=3",
    "available": true
   },
   {
@@ -661,7 +661,7 @@
    "num": null,
    "arcana": "court",
    "suit": "cups",
-   "img": "cards/cups_queen.jpg",
+   "img": "cards/cups_queen.jpg?v=3",
    "available": true
   },
   {
@@ -671,7 +671,7 @@
    "num": null,
    "arcana": "court",
    "suit": "swords",
-   "img": "cards/swords_king.jpg",
+   "img": "cards/swords_king.jpg?v=3",
    "available": true
   },
   {
@@ -681,7 +681,7 @@
    "num": null,
    "arcana": "court",
    "suit": "swords",
-   "img": "cards/swords_page.jpg",
+   "img": "cards/swords_page.jpg?v=3",
    "available": true
   },
   {
@@ -691,7 +691,7 @@
    "num": null,
    "arcana": "court",
    "suit": "swords",
-   "img": "cards/swords_knight.jpg",
+   "img": "cards/swords_knight.jpg?v=3",
    "available": true
   },
   {
@@ -701,7 +701,7 @@
    "num": null,
    "arcana": "court",
    "suit": "swords",
-   "img": "cards/swords_queen.jpg",
+   "img": "cards/swords_queen.jpg?v=3",
    "available": true
   },
   {
@@ -711,7 +711,7 @@
    "num": null,
    "arcana": "court",
    "suit": "pentacles",
-   "img": "cards/pentacles_king.jpg",
+   "img": "cards/pentacles_king.jpg?v=3",
    "available": true
   },
   {
@@ -721,7 +721,7 @@
    "num": null,
    "arcana": "court",
    "suit": "pentacles",
-   "img": "cards/pentacles_page.jpg",
+   "img": "cards/pentacles_page.jpg?v=3",
    "available": true
   },
   {
@@ -731,7 +731,7 @@
    "num": null,
    "arcana": "court",
    "suit": "pentacles",
-   "img": "cards/pentacles_knight.jpg",
+   "img": "cards/pentacles_knight.jpg?v=3",
    "available": true
   },
   {
@@ -741,7 +741,7 @@
    "num": null,
    "arcana": "court",
    "suit": "pentacles",
-   "img": "cards/pentacles_queen.jpg",
+   "img": "cards/pentacles_queen.jpg?v=3",
    "available": true
   },
   {
@@ -751,7 +751,7 @@
    "num": "A",
    "arcana": "minor",
    "suit": "wands",
-   "img": "cards/ace_wands.jpg",
+   "img": "cards/ace_wands.jpg?v=3",
    "available": true
   },
   {
@@ -761,7 +761,7 @@
    "num": "A",
    "arcana": "minor",
    "suit": "cups",
-   "img": "cards/ace_cups.jpg",
+   "img": "cards/ace_cups.jpg?v=3",
    "available": true
   },
   {
@@ -771,7 +771,7 @@
    "num": "A",
    "arcana": "minor",
    "suit": "swords",
-   "img": "cards/ace_swords.jpg",
+   "img": "cards/ace_swords.jpg?v=3",
    "available": true
   },
   {
@@ -781,7 +781,7 @@
    "num": "A",
    "arcana": "minor",
    "suit": "pentacles",
-   "img": "cards/ace_pentacles.jpg",
+   "img": "cards/ace_pentacles.jpg?v=3",
    "available": true
   }
  ]
