@@ -84,7 +84,7 @@
   .cc{position:relative;flex:1 1 64px;max-width:104px;min-width:0;text-align:center}
   @media (max-width:560px){.cc{flex:1 1 28%;max-width:none}}
   /* 추가카드는 본문 카드보다 항상 작게. 최대 5장이라 모바일에서는 한 줄에 5장이 들어가도록 폭을 나눈다 */
-  .cards.extras .cc{flex:0 0 calc((100% - 32px) / 5);max-width:76px}
+  .cards.extras .cc{flex:0 1 calc((100% - 32px) / 5);max-width:76px;min-width:0}
   .cards.extras .cc .n{font-size:10px;line-height:1.25}
   @media (min-width:561px){.cards.extras .cc{flex:0 0 108px;max-width:112px}}
   /* 켈틱 크로스(10장)는 본문 카드가 4열이라 더 작다 — 추가카드도 본문의 약 88%로 따라간다 */
@@ -184,11 +184,15 @@
     box-shadow:0 1px 2px rgba(0,0,0,.6),0 12px 26px -14px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.4);
     transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s;
   }
-  .slot:hover{z-index:900 !important}
-  .slot:hover .cardback{transform:translateY(-13px) scale(1.02);box-shadow:0 2px 4px rgba(0,0,0,.5),0 22px 34px -16px #000,0 0 0 1px rgba(233,226,211,.22)}
+  /* 마우스가 있는 화면에서만 카드를 띄운다 — 터치에서는 방금 누른 카드가 위로 남아
+     바로 옆 카드 탭을 가로채므로(5장 연속으로 고를 때 방금 고른 카드가 풀림) hover 효과를 끈다 */
+  @media (hover:hover) and (pointer:fine){
+    .slot:hover{z-index:900 !important}
+    .slot:hover .cardback{transform:translateY(-13px) scale(1.02);box-shadow:0 2px 4px rgba(0,0,0,.5),0 22px 34px -16px #000,0 0 0 1px rgba(233,226,211,.22)}
+  }
   .slot.sel .cardback{transform:translateY(-16px) scale(1.02);box-shadow:0 0 0 2px rgba(233,226,211,.92),0 20px 34px -14px #000}
   .chk{
-    position:absolute;top:-9px;right:-7px;width:22px;height:22px;border-radius:50%;display:none;
+    position:absolute;top:-9px;left:-7px;width:22px;height:22px;border-radius:50%;display:none;
     align-items:center;justify-content:center;background:#8a3f3f;color:#f4ece0;font-size:11px;
     border:1px solid rgba(233,226,211,.5);box-shadow:0 4px 10px -4px #000;
   }
@@ -330,6 +334,7 @@
   var CARD_LIST = [];
   var seen = {};
   var seenIds = [];          // 최근에 받은 메시지 id — 새로고침 뒤 재수신(중복) 방지용으로 저장해 둔다
+  var EXTRAS_MAX = 5;        // 기록 한 건에 더 뽑을 수 있는 추가카드 상한
 
   function toast(m){
     var t = el('toast'); t.textContent = m; t.classList.add('on');
@@ -815,7 +820,6 @@
   }
 
   /* ---------- 내가 추가카드 뽑기 (상담사 직접 뽑기) ---------- */
-  var EXTRAS_MAX = 5;   // 기록 한 건에 더 뽑을 수 있는 추가카드 상한
   var PM = { rec:null, order:[], cards:[], picked:[], limit:EXTRAS_MAX, view:0, cardW:0, cardH:0, step:0, pad:0, drop:0, trackW:0 };
   var pmSpread = el('pmSpread'), pmWrap = el('pmWrap');
 
